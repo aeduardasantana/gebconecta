@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#20252B">
+  <meta name="description" content="GEB Conecta: uma forma simples de conversar com os canais de atendimento do Grupo Eduarda Bispo.">
+  <title>GEB Conecta | Atendimento em um só lugar</title>
+  <style>
+    :root {font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif; color:#20252B; background:#F6F1E7; font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100dvh}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .skip{position:absolute;left:-999px;top:10px;background:#fff;padding:12px;z-index:20}
+    .skip:focus{left:12px}
+    .shell{min-height:100dvh;display:flex;flex-direction:column}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px clamp(20px,5vw,72px);border-bottom:1px solid #20252B12}
+    .mark{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;font-size:17px;font-weight:800;letter-spacing:-.025em}
+    .logo{width:37px;height:37px;border-radius:10px;background:#20252B;color:#F6F1E7;display:grid;place-items:center;font-weight:800;font-size:13px}
+    .topbar-note{font-size:12px;color:#716b61}
+    main{flex:1;width:min(1110px,100%);padding:22px 20px 24px;margin:auto;display:grid;align-content:center}
+    .welcome{display:grid;gap:24px}
+    .eyebrow{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#846224}
+    h1{font-size:clamp(29px,5.5vw,54px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 15px;max-width:600px}
+    .lead{font-size:15px;line-height:1.6;margin:0;max-width:520px;color:#5d5b55}
+    .benefits{display:grid;gap:11px;margin-top:20px}
+    .benefit{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#484842}
+    .check{flex:none;color:#8c681c;font-weight:900}
+    .panel{border:1px solid #e5dccd;border-radius:17px;padding:clamp(19px,4vw,32px);background:#fff;box-shadow:0 16px 48px rgba(42,34,25,.06)}
+    .panel h2{font-size:21px;letter-spacing:-.03em;line-height:1.25;margin:0 0 8px}
+    .panel p{color:#6c685f;font-size:13px;line-height:1.6;margin:0 0 18px}
+    .stack{display:grid;gap:11px}
+    .btn{border:1px solid #cfc5b6;border-radius:10px;min-height:48px;padding:12px 16px;text-align:center;font-weight:700;background:#fff;color:#20252B;line-height:1.2}
+    .btn-primary{border-color:#20252B;background:#20252B;color:#fff}
+    .btn:focus-visible,input:focus-visible{outline:3px solid #C89739;outline-offset:3px}
+    .btn:hover{border-color:#a57924}
+    .btn-primary:hover{background:#343b43}
+    .footnote{font-size:11px;color:#797167;text-align:center;line-height:1.5}
+    .subheading{margin:0 0 16px;font-size:12px;color:#846224;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
+    .field{display:grid;gap:7px;font-size:13px;font-weight:700}
+    .field input{width:100%;border:1px solid #cfc6b9;border-radius:9px;padding:13px;min-height:48px;background:#fff;color:#20252B;font-weight:400}
+    .back{appearance:none;background:transparent;border:0;padding:8px 0;text-align:left;color:#665c4b;font-weight:700;cursor:pointer}
+    .error{font-size:12px;color:#a52727;min-height:18px;line-height:1.5}
+    .placeholder{background:#fff8e7;border:1px solid #ead9b8;color:#73582a;padding:13px;border-radius:9px;font-size:12px;line-height:1.5}
+    [hidden]{display:none!important}
+    .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(20px,5vw,72px);color:#777168;border-top:1px solid #20252B12;font-size:11px}
+    @media(min-width:760px){
+      main{padding:48px 42px}
+      .welcome{grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);align-items:center;gap:clamp(42px,7vw,100px)}
+      .login{width:min(450px,100%);margin:auto}
+    }
+    @media(max-width:759px){
+      .topbar{padding:14px 18px}
+      main{padding:23px 18px 28px;align-content:start}
+      h1{font-size:clamp(29px,7vw,37px);margin:9px 0 12px}
+      .lead{font-size:14px;line-height:1.5}
+      .benefits{margin-top:13px;gap:7px}
+      .benefit{font-size:12px}
+      .panel{padding:20px}
+      .panel p{margin-bottom:13px}
+      .footer{padding:14px 18px}
+      .topbar-note{display:none}
+    }
+    @media(max-height:640px) and (max-width:759px){
+      main{padding-top:14px;padding-bottom:14px}
+      .benefits{display:none}
+      .welcome{gap:15px}
+      .panel{padding:15px}
+      .panel h2{font-size:18px}
+    }
+    @media(prefers-reduced-motion:no-preference){.btn{transition:background .15s,border-color .15s}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<div class="shell">
+  <header class="topbar">
+    <a class="mark" href="#inicio" aria-label="GEB Conecta, início"><span class="logo" aria-hidden="true">GEB</span><span>Conecta</span></a>
+    <span class="topbar-note">Atendimento digital do Grupo Eduarda Bispo</span>
+  </header>
+  <main id="main">
+    <section class="welcome" id="viewWelcome" aria-labelledby="welcomeTitle">
+      <div>
+        <span class="eyebrow">Seu espaço de atendimento</span>
+        <h1 id="welcomeTitle">O GEB mais perto de você.</h1>
+        <p class="lead">Converse com os canais do Grupo Eduarda Bispo e acompanhe cada atendimento em um só lugar.</p>
+        <div class="benefits" aria-label="Vantagens">
+          <div class="benefit"><span class="check" aria-hidden="true">✓</span><span>Conversas organizadas por área.</span></div>
+          <div class="benefit"><span class="check" aria-hidden="true">✓</span><span>Seu histórico disponível na sua conta.</span></div>
+          <div class="benefit"><span class="check" aria-hidden="true">✓</span><span>Acesso pensado para celular e computador.</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Como deseja começar?</h2>
+        <p>Use seu e-mail para entrar com segurança. Não é necessário criar uma senha.</p>
+        <div class="stack">
+          <button class="btn btn-primary" id="goLogin">Entrar com e-mail</button>
+          <button class="btn" id="goGuest">Conversar como visitante</button>
+          <span class="footnote">O atendimento como visitante tem acesso limitado.</span>
+        </div>
+      </div>
+    </section>
+    <section class="login" id="viewLogin" aria-labelledby="loginTitle" hidden>
+      <button class="back" id="backLogin" type="button">← Voltar</button>
+      <div class="panel">
+        <div class="subheading">Acesso por e-mail</div>
+        <h2 id="loginTitle">Entre no GEB Conecta</h2>
+        <p>Enviaremos um código temporário para confirmar que o e-mail é seu.</p>
+        <form id="emailForm" class="stack" novalidate>
+          <label class="field" for="email">Seu e-mail
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="seuemail@exemplo.com" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="requestCode">Receber código</button>
+          <p class="error" role="status" id="emailError" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <section class="login" id="viewGuest" aria-labelledby="guestTitle" hidden>
+      <button class="back" id="backGuest" type="button">← Voltar</button>
+      <div class="panel">
+        <div class="subheading">Atendimento sem login</div>
+        <h2 id="guestTitle">Converse como visitante</h2>
+        <p>Você poderá iniciar uma conversa limitada antes de criar sua conta.</p>
+        <div class="placeholder" role="status">O acesso de visitantes será liberado após a validação das regras de sessão e privacidade. Ainda não há atendimento público ativo nesta versão de desenvolvimento.</div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><span>GEB Conecta · Versão de desenvolvimento</span><span>Seus dados e conversas devem ser protegidos.</span></footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var views={inicio:document.getElementById("viewWelcome"),entrar:document.getElementById("viewLogin"),visitante:document.getElementById("viewGuest")};
+  var initialFocus={inicio:document.getElementById("goLogin"),entrar:document.getElementById("email"),visitante:document.getElementById("backGuest")};
+  function showView(){
+    var key=location.hash.replace("#","")||"inicio";
+    if(!views[key])key="inicio";
+    Object.keys(views).forEach(function(v){views[v].hidden=v!==key;});
+    document.getElementById("emailError").textContent="";
+    document.title=(key==="inicio"?"GEB Conecta":key==="entrar"?"Entrar | GEB Conecta":"Visitante | GEB Conecta");
+    initialFocus[key].focus({preventScroll:true});
+  }
+  document.getElementById("goLogin").addEventListener("click",function(){location.hash="entrar";});
+  document.getElementById("goGuest").addEventListener("click",function(){location.hash="visitante";});
+  document.getElementById("backLogin").addEventListener("click",function(){location.hash="inicio";});
+  document.getElementById("backGuest").addEventListener("click",function(){location.hash="inicio";});
+  document.getElementById("emailForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    var input=document.getElementById("email");
+    var error=document.getElementById("emailError");
+    if(!input.checkValidity()){error.textContent="Informe um endereço de e-mail válido.";input.focus();return;}
+    error.textContent="O envio de códigos ainda não está ativado. Seus dados não foram enviados.";
+  });
+  window.addEventListener("hashchange",showView);
+  showView();
+})();
+</script>
+</body>
+</html>

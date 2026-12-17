@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GEB Conecta — POC privada</title>
+  <style>
+    :root {font-family: Inter, Arial, sans-serif; color:#20252B; background:#F6F1E7; font-size:15px}
+    * {box-sizing:border-box}
+    body {margin:0}
+    button,input,textarea,select {font:inherit}
+    button {cursor:pointer; border:1px solid #c6bba9; border-radius:8px; padding:11px 12px; background:white; color:#20252B}
+    button:hover {border-color:#C89739}
+    button:disabled {opacity:.55;cursor:not-allowed}
+    button.primary {color:white;background:#20252B;border-color:#20252B}
+    header {background:#20252B; color:white;padding:18px 28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    header h1 {font-size:19px; margin:0}
+    header small {font-size:12px;color:#ddd}
+    .label {background:#C89739;color:#20252B;font-size:11px;padding:5px 8px;border-radius:5px;font-weight:700}
+    main {padding:24px;max-width:1280px;margin:auto}
+    .notice {border:1px solid #e1d2bc;background:#fff9ed;padding:12px 15px;border-radius:8px; margin-bottom:16px; font-size:13px}
+    .layout {display:grid;grid-template-columns:260px minmax(0,1fr) 320px;gap:14px;align-items:start}
+    .panel {background:#fff;border:1px solid #e1d9ce;border-radius:12px;min-height:290px;overflow:hidden}
+    .panel h2 {font-size:15px; margin:0;padding:16px;border-bottom:1px solid #eee3d8}
+    .dialoglist {max-height:65vh;overflow:auto}
+    .mode-tabs {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 12px;border-bottom:1px solid #eee}
+    .mode-tabs button {font-size:12px;padding:9px 7px}
+    .mode-tabs button.active {background:#20252B;color:white;border-color:#20252B}
+    .contacts-tools {display:grid;gap:9px;padding:11px 12px;border-bottom:1px solid #eee}
+    .contacts-tools label {font-size:12px;font-weight:600}
+    .contacts-tools input {padding:8px;font-size:13px}
+    .contacts-tools button {font-size:12px;padding:8px}
+    .contact-line {display:block;width:100%;border:0;border-bottom:1px solid #eee;border-radius:0;text-align:left;padding:14px;background:white}
+    .contact-line.active {border-left:4px solid #C89739;padding-left:10px;background:#fcf4e7}
+    .contact-line strong {display:block;font-size:13px}
+    .contact-line small {display:block;color:#736e65;font-size:11px;margin-top:4px}
+    .contact-card {padding:18px}
+    .contact-card h2 {font-size:20px;margin:0 0 8px;border:0;padding:0}
+    .contact-card p {font-size:12px;color:#666;line-height:1.5}
+    .contact-card .card-head {display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #eee;padding-bottom:15px;margin-bottom:12px}
+    .channel-route {display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e5dbcf;padding:13px;margin:10px 0;border-radius:9px}
+    .channel-route b {display:block;font-size:14px}
+    .channel-route small {font-size:12px;color:#696258;display:block;margin-top:5px}
+    .channel-route button {white-space:nowrap;font-size:12px}
+    #contactCard[hidden],#chatWorkspace[hidden],#contactsTools[hidden],#returnContact[hidden]{display:none!important}
+    .new-chat-action {padding:10px 12px;border-bottom:1px solid #eee3d8}
+    .new-chat-action button {width:100%}
+    .chat-actions {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+    .chat-actions button {font-size:12px}
+    #newChatDialog {border:1px solid #d5c5ad;border-radius:13px;padding:0;width:min(440px,calc(100vw - 28px));box-shadow:0 18px 60px #0002;color:#20252B;background:#fff}
+    #newChatDialog::backdrop {background:#14191c8a}
+    .new-chat-content {padding:22px;display:grid;gap:13px}
+    .new-chat-content h2 {font-size:19px;margin:0}
+    .new-chat-content label {font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+    .new-chat-content p {font-size:12px;color:#625f59;line-height:1.5;margin:0}
+    .new-chat-content textarea {min-height:98px}
+    .modal-actions {display:flex;justify-content:flex-end;gap:8px}
+    .modal-actions button {flex:1}
+    .dialog {width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:white;border-radius:0;padding:14px;display:block}
+    .dialog.active {background:#fcf4e7;border-left:4px solid #C89739;padding-left:10px}
+    .dialog b {display:block;font-size:13px}
+    .dialog span {display:block;font-size:12px;color:#76716b;margin-top:4px}
+    .chat-header {display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #eee}
+    .chat-header b {display:block}
+    .chat-header small {display:block;color:#666;margin-top:4px}
+    .messages {padding:16px;min-height:320px;max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+    .message {max-width:84%;background:#eee8dc;border-radius:10px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+    .message.own {align-self:end;background:#eee3c7}
+    .message small {display:block;font-size:11px;color:#6b665e;margin-top:6px}
+    .compose {border-top:1px solid #eee;padding:14px;display:grid;gap:9px}
+    textarea {width:100%;min-height:70px;resize:vertical;border:1px solid #ded4c6;border-radius:8px;padding:10px}
+    input,select {border:1px solid #d4c9b8;border-radius:8px;padding:10px;width:100%;background:white}
+    .row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .row > * {flex:1}
+    .side {padding:16px;display:grid;gap:12px}
+    .side h3 {margin:0;font-size:14px}
+    .side label {font-size:12px;font-weight:700;display:block;margin-bottom:4px}
+    .side p {margin:0;color:#68645e;font-size:12px;line-height:1.5}
+    .jobs {max-height:270px;overflow-y:auto}
+    .job {border-top:1px solid #eee;padding:10px 0;font-size:12px;overflow-wrap:anywhere}
+    .job strong {display:block}
+    #status {color:#604f39;font-size:12px;margin-top:11px;min-height:14px}
+    @media(max-width:1000px) {.layout {grid-template-columns:230px minmax(0,1fr)} .right{grid-column:1/-1}}
+    @media(max-width:650px) {main{padding:12px}.layout{display:block}.panel{margin-bottom:12px}.dialoglist{max-height:190px}.messages{max-height:380px}}
+  </style>
+</head>
+<body>
+  <header><strong>GEB</strong><h1>Conecta · Prova de Conceito</h1><span class="label">LABORATÓRIO PRIVADO</span><small>GitHub + Google Apps Script + Sheets</small></header>
+  <main>
+    <div class="notice"><b>Ambiente fictício.</b> Não usar dados reais de clientes ou pacientes. Esta interface simula os dois lados da conversa com a mesma conta administradora; autenticação pública e notificações Push ainda não foram implementadas.</div>
+    <div class="layout">
+      <section class="panel">
+        <h2 id="sidebarTitle">Conversas por canal</h2>
+        <div class="mode-tabs" role="group" aria-label="Tipo de navegação"><button id="conversationTab" type="button" aria-pressed="true">Conversas</button><button id="contactsTab" type="button" aria-pressed="false">Contatos</button></div>
+        <div id="contactsTools" class="contacts-tools" hidden>
+          <label for="contactSearch">Buscar contato</label><input id="contactSearch" type="search" placeholder="Nome do contato fictício">
+          <label for="newContactName">Adicionar contato de teste</label><div class="row"><input id="newContactName" placeholder="Ex.: Pessoa Exemplo"><button type="button" id="addContact">Adicionar</button></div>
+        </div>
+        <div class="new-chat-action"><button type="button" class="primary" id="newConversation">+ Nova conversa</button></div>
+        <div id="dialogs" class="dialoglist">Carregando...</div>
+      </section>
+      <section class="panel">
+        <div id="contactCard" class="contact-card" hidden>
+          <div class="card-head"><div><h2 id="contactTitle">Ficha do contato</h2><p id="contactSubtitle">Um cadastro, vários históricos independentes.</p></div><button type="button" id="contactStart" class="primary">Nova mensagem</button></div>
+          <p>Selecione o canal para visualizar exclusivamente o histórico daquela conversa. Os conteúdos não são reunidos em um histórico único.</p>
+          <div id="contactChannels"></div>
+        </div>
+        <div id="chatWorkspace">
+        <div class="chat-header">
+          <div><b id="selectedTitle">Selecione uma conversa</b><small id="selectedSubtitle">Histórico privado por cliente + canal</small></div>
+          <div class="chat-actions"><button type="button" id="returnContact" hidden>← Ficha do contato</button><button type="button" id="switchProfile" title="Iniciar mensagem para este cliente a partir de outro perfil GEB">Outro perfil</button><button disabled title="Integração Meet ainda não implementada">▣ Vídeo (pendente)</button></div>
+        </div>
+        <div class="messages" id="messages"><p>Carregando...</p></div>
+        <div class="compose">
+          <textarea id="body" maxlength="2000" aria-label="Mensagem de teste" placeholder="Escreva uma mensagem de teste..."></textarea>
+          <div class="row">
+            <select id="author" aria-label="Emissor simulado">
+              <option value="operadora">Responder como canal (operadora)</option>
+              <option value="cliente-simulado">Simular envio de cliente fictício</option>
+            </select>
+            <button class="primary" id="send">Enviar agora</button>
+          </div>
+        </div>
+        </div>
+      </section>
+      <section class="panel right">
+        <h2>Agendamento automático</h2>
+        <div class="side">
+          <p>Mensagem futura enviada pelo gatilho servidor, mesmo com esta página fechada. O horário de exibição deve ser conferido no dispositivo (Brasil/BRT).</p>
+          <div><label for="scheduleDate">Data e horário</label><input id="scheduleDate" type="datetime-local"></div>
+          <div><label for="scheduleBody">Mensagem programada</label><textarea id="scheduleBody" maxlength="2000" placeholder="Digite o texto de teste..."></textarea></div>
+          <button class="primary" id="schedule">Agendar para este chat</button>
+          <h3>Fila de agendamentos</h3>
+          <div id="jobs" class="jobs">Nenhum agendamento.</div>
+          <p><b>Importante:</b> é preciso executar <code>installPocTrigger()</code> pelo editor Apps Script para o relógio funcionar automaticamente.</p>
+          <button id="refresh">Atualizar dados</button>
+        </div>
+      </section>
+    </div>
+    <dialog id="newChatDialog" aria-labelledby="newChatTitle">
+      <div class="new-chat-content">
+        <h2 id="newChatTitle">Nova conversa</h2>
+        <p>Inicie uma conversa privada como um perfil do GEB. Se já existir um histórico entre o destinatário e esse perfil, ele será reaproveitado.</p>
+        <div><label for="newChatCustomer">Destinatário</label><select id="newChatCustomer"></select></div>
+        <div><label for="newChatChannel">Enviar como</label><select id="newChatChannel"></select></div>
+        <div><label for="newChatMessage">Primeira mensagem</label><textarea id="newChatMessage" maxlength="2000" placeholder="Escreva a mensagem inicial de teste"></textarea></div>
+        <p><b>Laboratório:</b> a mensagem será registrada na planilha. Não haverá aviso Push nem contato externo real.</p>
+        <div class="modal-actions"><button type="button" id="newChatCancel">Cancelar</button><button type="button" id="startNewConversation" class="primary">Iniciar conversa</button></div>
+      </div>
+    </dialog>
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
+<script>
+(function(){
+  'use strict';
+  let state = null, selected = null, loading = false;
+  let sidebarMode = 'conversations', currentContactId = null, contactScreen = false;
+  const $ = id => document.getElementById(id);
+  const fmt = iso => {try{return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(iso));}catch(e){return String(iso||'');}};
+  function tell(message){$('status').textContent = message;}
+  function call(name,args,done){
+    if(!window.google || !google.script || !google.script.run){tell('Abra esta interface pelo Google Apps Script HTML Service (/dev), não como arquivo local.');return;}
+    if(loading)return;
+    loading=true;
+    google.script.run.withSuccessHandler(result=>{loading=false;if(done)done(result);})
+      .withFailureHandler(err=>{loading=false;tell('Erro: '+(err?.message||err));})[name].apply(null,args);
+  }
+  function refresh(){
+    call('getPocState',[],data=>{state=data;if(!selected&&data.conversations.length)selected=data.conversations[0].id;render();tell('Atualizado: '+fmt(data.now));});
+  }
+  function labelFor(conv) {
+    const client = state.customers.find(x=>x.id===conv.customer_id);
+    const channel = state.channels.find(x=>x.id===conv.channel_id);
+    return {client:client?.name||'Cliente fictício',channel:channel?.name||'Canal',alias:channel?.alias||'Atendimento'};
+  }
+  function textNode(tag,text,cls){
+    const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;
+  }
+  function openNewChat(forSameCustomer, overrides) {
+    if(!state)return tell('Dados ainda não carregados.');
+    const customerSelect=$('newChatCustomer'),channelSelect=$('newChatChannel');
+    customerSelect.replaceChildren();
+    channelSelect.replaceChildren();
+    state.customers.filter(c=>c.fictitious==='SIM').forEach(c=>{
+      const opt=document.createElement('option');
+      opt.value=c.id;opt.textContent=c.name;customerSelect.append(opt);
+    });
+    state.channels.forEach(c=>{
+      const opt=document.createElement('option');
+      opt.value=c.id;opt.textContent=c.name;channelSelect.append(opt);
+    });
+    const active=state.conversations.find(c=>c.id===selected);
+    if(forSameCustomer && active){
+      customerSelect.value=active.customer_id;
+      const other=state.channels.find(c=>c.id!==active.channel_id);
+      if(other)channelSelect.value=other.id;
+    }
+    if(overrides?.customerId)customerSelect.value=overrides.customerId;
+    if(overrides?.channelId)channelSelect.value=overrides.channelId;
+    $('newChatMessage').value='';
+    $('newChatDialog').showModal();
+    $('newChatMessage').focus();
+  }
+  function openContact(customerId) {
+    currentContactId=customerId;
+    sidebarMode='contacts';
+    contactScreen=true;
+    render();
+  }
+  function openContactChannel(customerId,channelId) {
+    const existing=state.conversations.find(c=>c.customer_id===customerId && c.channel_id===channelId);
+    if(existing) {
+      selected=existing.id;
+      currentContactId=customerId;
+      contactScreen=false;
+      render();
+    } else {
+      openNewChat(false,{customerId,channelId});
+    }
+  }
+  function renderContactCard() {
+    const customer=state.customers.find(c=>c.id===currentContactId);
+    $('contactTitle').textContent=customer?.name||'Contato não localizado';
+    $('contactSubtitle').textContent='Agenda de contatos · '+state.conversations.filter(c=>c.customer_id===currentContactId).length+' canais com histórico';
+    const container=$('contactChannels');container.replaceChildren();
+    if(!customer)return;
+    state.channels.forEach(channel=>{
+      const conv=state.conversations.find(c=>c.customer_id===customer.id&&c.channel_id===channel.id);
+      const msgs=conv?state.messages.filter(m=>m.conversation_id===conv.id):[];
+      const last=msgs.length?msgs[msgs.length-1]:null;
+      const row=document.createElement('div');row.className='channel-route';
+      const summary=document.createElement('div');
+      summary.append(textNode('b',channel.name));
+      const label=conv?(msgs.length+' mensagens · '+(last?'última em '+fmt(last.created_at):'sem mensagens')):'Sem histórico neste canal';
+      summary.append(textNode('small',label));
+      if(channel.id==='eduarda')summary.append(textNode('small','Canal pessoal: conteúdo restrito ao atendimento autorizado.'));
+      const btn=textNode('button',conv?'Abrir histórico':'Iniciar conversa');
+      btn.onclick=()=>openContactChannel(customer.id,channel.id);
+      row.append(summary,btn);
+      container.append(row);
+    });
+  }
+  function render(){
+    if(!state)return;
+    const inContacts=sidebarMode==='contacts';
+    $('sidebarTitle').textContent=inContacts?'Agenda de contatos':'Conversas por canal';
+    $('contactsTools').hidden=!inContacts;
+    $('conversationTab').classList.toggle('active',!inContacts);
+    $('contactsTab').classList.toggle('active',inContacts);
+    $('conversationTab').setAttribute('aria-pressed',String(!inContacts));
+    $('contactsTab').setAttribute('aria-pressed',String(inContacts));
+    const dialogs=$('dialogs');dialogs.replaceChildren();
+    if(inContacts){
+      const query=$('contactSearch').value.trim().toLocaleLowerCase('pt-BR');
+      state.customers.filter(c=>c.name.toLocaleLowerCase('pt-BR').includes(query)).forEach(c=>{
+        const btn=textNode('button','', 'contact-line'+(currentContactId===c.id?' active':''));
+        btn.append(textNode('strong',c.name));
+        const count=state.conversations.filter(x=>x.customer_id===c.id).length;
+        btn.append(textNode('small',count+' canais com conversa'));
+        btn.onclick=()=>openContact(c.id);
+        dialogs.append(btn);
+      });
+      if(!dialogs.children.length)dialogs.append(textNode('p','Nenhum contato encontrado.'));
+    } else {
+      state.conversations.forEach(c=>{
+        const info=labelFor(c);
+        const btn=textNode('button','', 'dialog'+(selected===c.id?' active':''));
+        btn.append(textNode('b',info.client));
+        btn.append(textNode('span',info.channel));
+        btn.onclick=()=>{selected=c.id;currentContactId=c.customer_id;contactScreen=false;render();};
+        dialogs.append(btn);
+      });
+    }
+    $('contactCard').hidden=!contactScreen;
+    $('chatWorkspace').hidden=contactScreen;
+    if(contactScreen){renderContactCard();return;}
+    $('returnContact').hidden=!(inContacts && currentContactId);
+    const conv=state.conversations.find(c=>c.id===selected);
+    if(!conv){$('messages').replaceChildren();return;}
+    const info=labelFor(conv);
+    $('selectedTitle').textContent=info.channel;
+    $('selectedSubtitle').textContent=info.client+' · '+info.alias;
+    const chat=$('messages');chat.replaceChildren();
+    const messages=state.messages.filter(x=>x.conversation_id===selected);
+    messages.forEach(m=>{
+      const node=textNode('div',m.body,'message'+(m.author_type==='operadora'||m.author_type==='agendado'?' own':''));
+      node.append(textNode('small',m.public_sender+' · '+fmt(m.created_at)));
+      chat.append(node);
+    });
+    if(!messages.length)chat.append(textNode('p','Sem mensagens neste chat.'));
+    chat.scrollTop=chat.scrollHeight;
+    const jobs=$('jobs');jobs.replaceChildren();
+    const selectedJobs=state.jobs.filter(x=>x.conversation_id===selected).reverse();
+    if(!selectedJobs.length)jobs.append(textNode('p','Nenhum agendamento.'));
+    selectedJobs.forEach(j=>{
+      const box=textNode('div','', 'job');
+      box.append(textNode('strong',j.status+' · '+fmt(j.send_at_utc)));
+      box.append(textNode('div',j.body));
+      if(j.error)box.append(textNode('div','Erro: '+j.error));
+      if(j.status==='scheduled'){
+        const btn=textNode('button','Cancelar');
+        btn.onclick=()=>call('cancelPocMessage',[j.id],()=>refresh());
+        box.append(btn);
+      }
+      jobs.append(box);
+    });
+  }
+  $('newConversation').onclick=()=>openNewChat(false,contactScreen&&currentContactId?{customerId:currentContactId}:undefined);
+  $('conversationTab').onclick=()=>{sidebarMode='conversations';contactScreen=false;render();};
+  $('contactsTab').onclick=()=>{
+    sidebarMode='contacts';
+    if(!currentContactId){
+      const conv=state?.conversations.find(c=>c.id===selected);
+      currentContactId=conv?.customer_id||state?.customers[0]?.id||null;
+    }
+    contactScreen=true;
+    render();
+  };
+  $('contactSearch').oninput=()=>{if(state)render();};
+  $('returnContact').onclick=()=>{contactScreen=true;sidebarMode='contacts';render();};
+  $('contactStart').onclick=()=>openNewChat(false,{customerId:currentContactId});
+  $('addContact').onclick=()=>{
+    const name=$('newContactName').value.trim();
+    if(!name)return tell('Escreva um nome inventado para testar a agenda.');
+    call('addPocContact',[name],result=>{
+      state=result.state;
+      currentContactId=result.customerId;
+      sidebarMode='contacts';
+      contactScreen=true;
+      $('newContactName').value='';
+      render();
+      tell('Contato fictício criado na agenda.');
+    });
+  };
+  $('switchProfile').onclick=()=>openNewChat(true);
+  $('newChatCancel').onclick=()=>$('newChatDialog').close();
+  $('startNewConversation').onclick=()=>{
+    const customerId=$('newChatCustomer').value;
+    const channelId=$('newChatChannel').value;
+    const body=$('newChatMessage').value;
+    if(!customerId || !channelId || !body.trim())return tell('Selecione o cliente, o perfil e escreva uma mensagem.');
+    call('startPocConversation',[customerId,channelId,body],result=>{
+      selected=result.conversationId;
+      state=result.state;
+      currentContactId=$('newChatCustomer').value;
+      contactScreen=false;
+      $('newChatDialog').close();
+      render();
+      tell(result.created?'Conversa de teste criada no perfil escolhido.':'Histórico existente reutilizado e mensagem registrada.');
+    });
+  };
+  $('send').onclick=()=>{
+    const val=$('body').value;
+    if(!selected||!val.trim())return tell('Selecione uma conversa e escreva a mensagem.');
+    call('sendPocMessage',[selected,val,$('author').value],data=>{state=data;$('body').value='';render();tell('Mensagem de teste salva na planilha.');});
+  };
+  $('schedule').onclick=()=>{
+    const date=$('scheduleDate').value,text=$('scheduleBody').value;
+    if(!selected||!date||!text.trim())return tell('Preencha conversa, data e mensagem.');
+    const dt=new Date(date);
+    if(Number.isNaN(dt.getTime()))return tell('Data inválida.');
+    call('schedulePocMessage',[selected,text,dt.toISOString()],result=>{$('scheduleBody').value='';tell('Agendado: '+result.id);refresh();});
+  };
+  $('refresh').onclick=refresh;
+  const soon=new Date(Date.now()+5*60000);
+  const z=n=>String(n).padStart(2,'0');
+  $('scheduleDate').value=soon.getFullYear()+'-'+z(soon.getMonth()+1)+'-'+z(soon.getDate())+'T'+z(soon.getHours())+':'+z(soon.getMinutes());
+  refresh();
+  setInterval(()=>{if(!loading)refresh();},15000);
+})();
+</script>
+</body></html>
