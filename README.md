@@ -4,13 +4,13 @@ Portal de acesso a duas soluções do Grupo Eduarda Bispo.
 
 ## Página inicial
 - [AgenZap](./agenzap/) — versão preservada do aplicativo de campanhas WhatsApp, com interface estática empacotada e código-fonte em `agenzap/src`.
-- [ChatGEB](./chatgeb/) — prévia pública responsiva do futuro aplicativo de conversas, com acesso por e-mail e visitante **ainda sem backend de autenticação**.
+- [ChatGEB](./chatgeb/) — interface pública integrada a API PHP de autenticação por codigo enviado por e-mail, com cadastro editavel. O envio permanece desativado ate configurar um remetente valido.
 
 O arquivo `index.html` na raiz mostra **exatamente dois botões: AgenZap e ChatGEB**, e aponta para as respectivas pastas. Os links são relativos, podendo ser servidos por um mesmo diretório HTTP com HTTPS.
 
 ## Desenvolvimento
 - `agenzap/src/` — código-fonte do AgenZap; `agenzap/assets/` — bundle estático anteriormente gerado. A versão compilada pode não incorporar todas as últimas mudanças do código-fonte até ser reconstruída/testada.
-- `chatgeb/index.html` — prévia de entrada do ChatGEB (não envia e-mails nem libera chats reais).
+- `chatgeb/index.html` — interface de login OTP e cadastro; `chatgeb/api.php` — backend PHP, sessao protegida e SQLite privado; `chatgeb/mail-config.php` — remetente inicialmente vazio.
 - `apps-script/Code.gs` e `apps-script/Index.html` — POC privada do Google Apps Script, com dados de laboratório e gatilhos. **Não executar `setupPoc` novamente** no projeto configurado; o GitHub não sincroniza com Apps Script automaticamente.
 - [Escopo consolidado do ChatGEB](https://docs.google.com/document/d/1gSQ6TMBhCyMjDwaFAs7jafM9fZ8wfqZKBvWSrjGYhHE/edit).
 
@@ -33,3 +33,14 @@ Para instalar no projeto Apps Script já existente, utilizar os **Google Docs de
 6. Em **Implantar → Gerenciar implantações → Editar → Nova versão**, republicar mantendo acesso restrito ao administrador. Para testar: URL da implantação acrescida de `?view=acesso`.
 
 O piloto permite receber um código temporário **somente no e-mail administrador**, confirmar login, completar/editar nome, WhatsApp com DDI/DDD e nascimento e configurar recebimento de mensagem de aniversário. Ainda **não envia parabéns**, **não conecta o login ao histórico da POC** e **não dá acesso a visitantes externos**. O token de sessão usado na tela é temporário e guardado apenas em `sessionStorage` para teste; o fluxo público exigirá uma sessão segura própria no domínio de produção.
+
+## Autenticação pública: arquivos no Google Docs
+
+A autenticação pública usa um serviço PHP independente do Apps Script privado e não expõe dados das conversas de laboratório.
+
+- [19 - api.php](https://docs.google.com/document/d/1gFIhe9t1zoj_5b8RlPxlmVHUTRFeR1bQHs5Fap2TByg/edit)
+- [20 - mail-config.php](https://docs.google.com/document/d/1JEMkBo9WagFKamtueJtsMWY6S-CgSdFASHDA1f9u39w/edit)
+- [21 - index.html ChatGEB](https://docs.google.com/document/d/1ouj4pN5tkQ4Ey6r1klZToC-xerUKcJIk4cmEt8xwL28/edit)
+- [22 - Guia de homologacao](https://docs.google.com/document/d/1c0pUD-ioeGDttcUE2P7kiOEROF3IBcUsCSpDbtGvZTc/edit)
+
+Para habilitar o envio, informar um endereço de remetente existente, verificado e autorizado no domínio e atualizar o campo from_email. Não colocar senhas no GitHub, Google Docs ou arquivos públicos. A API exige PHP 8.1+, PDO SQLite e grava dados fora do diretório público, falhando de forma segura caso essas condições não sejam atendidas. As contas criadas por essa API não foram vinculadas ao histórico fictício do Google Sheets. Não é necessário alterar Code.gs nem Auth.gs por causa deste módulo PHP.
