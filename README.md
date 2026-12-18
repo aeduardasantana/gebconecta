@@ -15,9 +15,9 @@ O arquivo `index.html` na raiz mostra **exatamente dois botões: AgenZap e ChatG
 - [Escopo consolidado do ChatGEB](https://docs.google.com/document/d/1gSQ6TMBhCyMjDwaFAs7jafM9fZ8wfqZKBvWSrjGYhHE/edit).
 
 ## Segurança e publicação
-Este repositório **não possui workflow de implantação automática** na branch principal. A criação da home no GitHub **não a publica automaticamente** na Locaweb nem ativa o ChatGEB. Antes de publicar o chat real, será obrigatório homologar autenticação por código de e-mail, sessão de visitante, cadastro e autorizações por conversa.
+A branch `main` possui o fluxo `.github/workflows/deploy.yml`, que publica **apenas os arquivos estáticos da home, AgenZap e ChatGEB** na pasta FTP histórica `./public_html/agenzap/` da Locaweb. O domínio escolhido para a home é https://agenzap.compassrosesystems.com.br/. A visibilidade nessa URL dependerá de ela estar configurada na Locaweb para a mesma pasta FTP. O Apps Script e os demais documentos não são implantados no site via FTP. O ChatGEB ainda é uma interface demonstrativa, **sem login público ativo**. Nunca publicar informações clínicas ou endpoints privados sem autenticação e controles de autorização.
 
-O AgenZap anterior permanece integralmente recuperável no branch [`archive/agenzap-antes-geb-conecta`](https://github.com/aeduardasantana/gebconecta/tree/archive/agenzap-antes-geb-conecta), inclusive as configurações históricas de FTP. O código reorganizado neste repositório não modifica os arquivos já existentes no servidor nem dados locais armazenados nos navegadores.
+O AgenZap anterior permanece integralmente recuperável no branch [`archive/agenzap-antes-geb-conecta`](https://github.com/aeduardasantana/gebconecta/tree/archive/agenzap-antes-geb-conecta), inclusive as configurações históricas de FTP. O workflow substitui o `index.html` da raiz do antigo aplicativo pela nova home e publica a interface antiga em `/agenzap/`, mantendo a mesma origem de domínio **se o mapeamento de hospedagem for o histórico**. Os registros do AgenZap no `localStorage` do navegador não são apagados pelo GitHub/FTP, mas mudam de disponibilidade se o domínio (origem) for alterado. O `sw.js` de raiz neutraliza o cache antigo da home, preservando dados locais.
 
 ## Piloto privado: login por código e cadastro
 
