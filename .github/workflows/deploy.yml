@@ -1,0 +1,59 @@
+name: Publicar GEB Conecta na Locaweb
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'agenzap/**'
+      - 'chatgeb/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geb-conecta-locaweb
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar home e aplicativos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Preparar somente arquivos públicos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/agenzap dist/chatgeb
+          cp index.html dist/index.html
+          cp sw.js dist/sw.js
+          cp agenzap/index.html dist/agenzap/index.html
+          cp agenzap/manifest.webmanifest dist/agenzap/manifest.webmanifest
+          cp agenzap/sw.js dist/agenzap/sw.js
+          cp -R agenzap/assets dist/agenzap/assets
+          cp chatgeb/index.html dist/chatgeb/index.html
+          test -s dist/index.html
+          test -s dist/agenzap/index.html
+          test -s dist/agenzap/assets/index-Bw6LpoUg.js
+          test -s dist/chatgeb/index.html
+          grep -q 'href="./agenzap/"' dist/index.html
+          grep -q 'href="./chatgeb/"' dist/index.html
+          echo 'Arquivos para publicação:'
+          find dist -type f | sort
+
+      - name: Enviar por FTP ao diretório da implantação anterior
+        uses: locaweb/ftp-deploy@1.0.0
+        with:
+          host: ${{ secrets.HOST }}
+          user: ${{ secrets.USER }}
+          password: ${{ secrets.PASS }}
+          localDir: './dist/'
+          remoteDir: './public_html/agenzap/'
