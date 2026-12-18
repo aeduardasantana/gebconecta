@@ -57,10 +57,11 @@ function setupPoc() {
   return { spreadsheetUrl: spreadsheet.getUrl(), adminEmail: email };
 }
 
-function doGet() {
+function doGet(e) {
   requireAdmin_();
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('GEB Conecta | POC privada')
+  const page = e && e.parameter && e.parameter.view === 'acesso' ? 'Access' : 'Index';
+  return HtmlService.createHtmlOutputFromFile(page)
+    .setTitle(page === 'Access' ? 'ChatGEB | Acesso privado por e-mail' : 'GEB Conecta | POC privada')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
