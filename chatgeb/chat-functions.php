@@ -1,0 +1,270 @@
+<?php
+/**
+ * ChatGEB — contas Google + chat do visitante e da conta autenticada.
+ * Módulo incluído APENAS por api.php, após funções de segurança e SQLite.
+ * Histórico público independente da POC do Apps Script.
+ */
+declare(strict_types=1);
+function chat_google_config(): array {
+    $v = is_file(__DIR__.'/google-config.php') ? require __DIR__.'/google-config.php' : [];
+    return is_array($v) ? $v : [];
+}
+function chat_length(string $text): int {
+    $count = preg_match_all('/./us', $text);
+    return $count===false ? 1000000 : $count;
+}
+function chat_preview(string $text): string {
+    if (preg_match('/^(.{0,90})/us', $text, $m)) return $m[1];
+    return '';
+}
+function chat_google_id(): string {
+    $v = trim((string)(chat_google_config()['client_id'] ?? ''));
+    return preg_match('/^[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/D', $v) ? $v : '';
+}
+function chat_is_admin(?array $account): bool {
+    if (!$account || empty($_SESSION['google_verified'])) return false;
+    $email = strtolower((string)($account['email'] ?? ''));
+    $adminEmails = chat_google_config()['admin_emails'] ?? [];
+    return is_array($adminEmails) && in_array($email, array_map('strtolower', $adminEmails), true);
+}
+function chat_setup(PDO $db): void {
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_threads (
+      id TEXT PRIMARY KEY, owner_type TEXT NOT NULL, owner_key TEXT NOT NULL,
+      channel TEXT NOT NULL DEFAULT "institucional", created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL, UNIQUE(owner_type, owner_key, channel)
+    )');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_messages (
+      id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES chat_threads(id) ON DELETE CASCADE,
+      sender TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL
+    )');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(thread_id, created_at)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_threads_update ON chat_threads(updated_at)');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_limits (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, owner_hash TEXT NOT NULL, ip_hash TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    )');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_limits_owner ON chat_limits(owner_hash, created_at)');
+    // Compatibilidade com contas criadas na versão inicial de autenticação por e-mail.
+    $columns = $db->query('PRAGMA table_info(accounts)')->fetchAll();
+    $hasSub = false;
+    foreach ($columns as $col) if ($col['name'] === 'google_sub') $hasSub = true;
+    if (!$hasSub) $db->exec('ALTER TABLE accounts ADD COLUMN google_sub TEXT');
+    $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_chat_accounts_sub ON accounts(google_sub)');
+}
+function chat_base64url(string $encoded): string|false {
+    if (!preg_match('/^[A-Za-z0-9_-]+$/D', $encoded)) return false;
+    return base64_decode(strtr($encoded, '-_', '+/').str_repeat('=', (4-strlen($encoded)%4)%4), true);
+}
+function chat_certs(string $privateDir): array {
+    $cache = $privateDir.'/google-certs.json';
+    if (is_file($cache) && filemtime($cache) > time()-1800) {
+        $stored = json_decode((string)file_get_contents($cache), true);
+        if (is_array($stored) && count($stored)>0) return $stored;
+    }
+    $ctx = stream_context_create([
+      'http'=>['method'=>'GET','timeout'=>6,'follow_location'=>0,'header'=>"Accept: application/json\r\n"],
+      'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]
+    ]);
+    $raw = @file_get_contents('https://www.googleapis.com/oauth2/v1/certs', false, $ctx);
+    if (!is_string($raw) || strlen($raw)>200000) throw new RuntimeException('Certificados do Google indisponíveis.');
+    $value = json_decode($raw, true);
+    if (!is_array($value) || count($value)<1) throw new RuntimeException('Certificados do Google inválidos.');
+    @file_put_contents($cache, $raw, LOCK_EX);
+    @chmod($cache, 0600);
+    return $value;
+}
+function chat_verify_google(string $token, string $privateDir): array {
+    $clientId = chat_google_id();
+    if ($clientId==='') fail('O acesso Google ainda não foi configurado.', 503);
+    if (strlen($token)>6000 || substr_count($token, '.')!==2) fail('Identidade Google inválida.', 401);
+    [$h, $p, $s] = explode('.', $token);
+    $header = json_decode((string)chat_base64url($h),true);
+    $payload = json_decode((string)chat_base64url($p),true);
+    $signature = chat_base64url($s);
+    if (!is_array($header) || !is_array($payload) || !is_string($signature) ||
+        ($header['alg']??'')!=='RS256' || !is_string($header['kid']??null)) fail('Identidade Google inválida.', 401);
+    $certs = chat_certs($privateDir);
+    $pem = $certs[$header['kid']] ?? '';
+    if (!is_string($pem) || !str_contains($pem,'BEGIN CERTIFICATE')) fail('Certificado Google indisponível. Tente novamente.',503);
+    if (openssl_verify($h.'.'.$p, $signature, $pem, OPENSSL_ALGO_SHA256)!==1) fail('Não foi possível validar sua conta Google.',401);
+    $now=time();
+    $iss=(string)($payload['iss']??'');
+    $aud=$payload['aud']??'';
+    $email=strtolower(trim((string)($payload['email']??'')));
+    $sub=(string)($payload['sub']??'');
+    $verified=$payload['email_verified']??false;
+    $nonce=(string)($payload['nonce']??'');
+    $expectedNonce=(string)($_SESSION['google_nonce']??'');
+    if (!in_array($iss,['accounts.google.com','https://accounts.google.com'],true) ||
+        !is_string($aud) || $aud!==$clientId ||
+        (int)($payload['exp']??0)<=$now || (int)($payload['iat']??0)>$now+90 ||
+        $expectedNonce==='' || !hash_equals($expectedNonce,$nonce) ||
+        !in_array($verified,[true,'true',1],true) ||
+        strlen($sub)<5 || strlen($sub)>200 || !filter_var($email,FILTER_VALIDATE_EMAIL)) {
+        fail('A conta Google não pôde ser confirmada.',401);
+    }
+    return ['sub'=>$sub,'email'=>$email,'name'=>trim((string)($payload['name']??''))];
+}
+function chat_merge_guest(PDO $db, string $accountId): void {
+    $guest=(string)($_SESSION['guest_chat_id']??'');
+    if ($guest==='') return;
+    $stmt=$db->prepare('SELECT id FROM chat_threads WHERE owner_type="guest" AND owner_key=? AND channel="institucional"');
+    $stmt->execute([$guest]);
+    $thread=$stmt->fetchColumn();
+    if (!$thread) return;
+    $stmt=$db->prepare('SELECT id FROM chat_threads WHERE owner_type="account" AND owner_key=? AND channel="institucional"');
+    $stmt->execute([$accountId]);
+    $target=$stmt->fetchColumn();
+    if ($target) {
+        $db->prepare('UPDATE chat_messages SET thread_id=? WHERE thread_id=?')->execute([$target,$thread]);
+        $db->prepare('UPDATE chat_threads SET updated_at=? WHERE id=?')->execute([time(),$target]);
+        $db->prepare('DELETE FROM chat_threads WHERE id=?')->execute([$thread]);
+    } else {
+        $db->prepare('UPDATE chat_threads SET owner_type="account",owner_key=?,updated_at=? WHERE id=?')
+            ->execute([$accountId,time(),$thread]);
+    }
+    unset($_SESSION['guest_chat_id']);
+}
+function chat_google_login(PDO $db, string $privateDir, array $input): never {
+    $token=(string)($input['credential']??'');
+    $google=chat_verify_google($token,$privateDir);
+    $db->exec('BEGIN IMMEDIATE TRANSACTION');
+    try {
+        $q=$db->prepare('SELECT id FROM accounts WHERE google_sub=?');
+        $q->execute([$google['sub']]);
+        $accountId=$q->fetchColumn();
+        if (!$accountId) {
+            $q=$db->prepare('SELECT id,google_sub,verified_at FROM accounts WHERE email=?');
+            $q->execute([$google['email']]);
+            $prior=$q->fetch();
+            if ($prior) {
+                // Nunca vincular contas preexistentes por uma alegação de email não verificada.
+                // Para emails não-Gmail o Google pode não ser autoridade sobre a caixa externa.
+                $gmail=preg_match('/@(gmail\.com|googlemail\.com)$/D',$google['email']);
+                if (!$gmail || !empty($prior['google_sub']) || (int)$prior['verified_at']<1)
+                    fail('Este e-mail já está cadastrado. Procure o suporte para vincular as contas.',409);
+                $accountId=$prior['id'];
+                $db->prepare('UPDATE accounts SET google_sub=?,updated_at=? WHERE id=?')
+                  ->execute([$google['sub'],time(),$accountId]);
+            } else {
+                $accountId=bin2hex(random_bytes(16));
+                $safeName=chat_length($google['name'])<=120?$google['name']:'';
+                $db->prepare('INSERT INTO accounts(id,email,verified_at,full_name,google_sub,updated_at) VALUES(?,?,?,?,?,?)')
+                  ->execute([$accountId,$google['email'],time(),$safeName,$google['sub'],time()]);
+            }
+        } else {
+            $q=$db->prepare('SELECT id FROM accounts WHERE email=? AND id!=?');
+            $q->execute([$google['email'],$accountId]);
+            if (!$q->fetchColumn()) $db->prepare('UPDATE accounts SET email=?,updated_at=? WHERE id=?')->execute([$google['email'],time(),$accountId]);
+        }
+        chat_merge_guest($db,(string)$accountId);
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $e;
+    }
+    session_regenerate_id(true);
+    $_SESSION['user_id']=$accountId;
+    $_SESSION['auth_until']=time()+43200;
+    $_SESSION['csrf']=bin2hex(random_bytes(24));
+    $_SESSION['google_verified']=true;
+    $_SESSION['google_nonce']=bin2hex(random_bytes(24));
+    $account=session_user($db);
+    response(['ok'=>true,'csrf'=>csrf_token(),'account'=>$account,'isAdmin'=>chat_is_admin($account)]);
+}
+function chat_owner(PDO $db): array {
+    if (session_user($db)) return ['account',(string)$_SESSION['user_id']];
+    if (empty($_SESSION['guest_chat_id'])) $_SESSION['guest_chat_id']=bin2hex(random_bytes(24));
+    return ['guest',(string)$_SESSION['guest_chat_id']];
+}
+function chat_thread(PDO $db, bool $create): ?string {
+    [$type,$key]=chat_owner($db);
+    $q=$db->prepare('SELECT id FROM chat_threads WHERE owner_type=? AND owner_key=? AND channel="institucional"');
+    $q->execute([$type,$key]);
+    $id=$q->fetchColumn();
+    if ($id) return (string)$id;
+    if (!$create) return null;
+    $id=bin2hex(random_bytes(16));
+    $db->prepare('INSERT OR IGNORE INTO chat_threads(id,owner_type,owner_key,channel,created_at,updated_at) VALUES(?,?,?,"institucional",?,?)')
+       ->execute([$id,$type,$key,time(),time()]);
+    $q->execute([$type,$key]);
+    return (string)$q->fetchColumn();
+}
+function chat_messages(PDO $db, string $thread): array {
+    $q=$db->prepare('SELECT id,sender,body,created_at FROM chat_messages WHERE thread_id=? ORDER BY created_at ASC,id ASC LIMIT 150');
+    $q->execute([$thread]);
+    return array_map(static fn($x)=>['id'=>$x['id'],'sender'=>$x['sender'],'body'=>$x['body'],'time'=>(int)$x['created_at']],$q->fetchAll());
+}
+function chat_history(PDO $db): never {
+    $thread=chat_thread($db,false);
+    response(['ok'=>true,'messages'=>$thread?chat_messages($db,$thread):[],'authenticated'=>!!session_user($db)]);
+}
+function chat_send(PDO $db, string $key, array $input): never {
+    $body=trim((string)($input['message']??''));
+    $length=chat_length($body);
+    if ($length<1 || $length>1500 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u',$body))
+        fail('Escreva uma mensagem com até 1.500 caracteres.');
+    [$type,$owner]=chat_owner($db);
+    $now=time();
+    $hash=hash_hmac('sha256',$type.':'.$owner,$key);
+    $ipHash=hash_hmac('sha256',(string)($_SERVER['REMOTE_ADDR']??'unknown'),$key);
+    $db->exec('BEGIN IMMEDIATE TRANSACTION');
+    try {
+        $db->prepare('DELETE FROM chat_limits WHERE created_at<?')->execute([$now-86400]);
+        $q=$db->prepare('SELECT count(*) FROM chat_limits WHERE owner_hash=? AND created_at>?');
+        $q->execute([$hash,$now-60]);
+        if ((int)$q->fetchColumn()>=6) { $db->rollBack(); fail('Muitas mensagens em sequência. Aguarde um minuto.',429); }
+        $q->execute([$hash,$now-86400]);
+        if ((int)$q->fetchColumn()>=($type==='guest'?40:150)) { $db->rollBack(); fail('Limite diário de mensagens alcançado.',429); }
+        $q=$db->prepare('SELECT count(*) FROM chat_limits WHERE ip_hash=? AND created_at>?');
+        $q->execute([$ipHash,$now-86400]);
+        if ((int)$q->fetchColumn()>=250) { $db->rollBack(); fail('Limite diário de mensagens neste acesso alcançado.',429); }
+        $thread=chat_thread($db,true);
+        $db->prepare('INSERT INTO chat_limits(owner_hash,ip_hash,created_at) VALUES(?,?,?)')->execute([$hash,$ipHash,$now]);
+        $db->prepare('INSERT INTO chat_messages(id,thread_id,sender,body,created_at) VALUES(?, ?,"visitor",?,?)')
+          ->execute([bin2hex(random_bytes(16)),$thread,$body,$now]);
+        $db->prepare('UPDATE chat_threads SET updated_at=? WHERE id=?')->execute([$now,$thread]);
+        $db->commit();
+    } catch(Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $e;
+    }
+    response(['ok'=>true,'messages'=>chat_messages($db,$thread)]);
+}
+function chat_require_admin(PDO $db): void {
+    if (!chat_is_admin(session_user($db))) fail('Acesso restrito à equipe autorizada.',403);
+}
+function chat_admin_threads(PDO $db): never {
+    chat_require_admin($db);
+    $rows=$db->query('SELECT t.id,t.owner_type,t.channel,t.updated_at,
+        (SELECT m.body FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_message,
+        a.full_name,a.email FROM chat_threads t
+        LEFT JOIN accounts a ON (t.owner_type="account" AND t.owner_key=a.id)
+        ORDER BY t.updated_at DESC LIMIT 80')->fetchAll();
+    response(['ok'=>true,'threads'=>array_map(static fn($x)=>[
+      'id'=>$x['id'],'name'=>$x['owner_type']==='guest'?'Visitante':($x['full_name']?:$x['email']),
+      'channel'=>$x['channel'],'preview'=>chat_preview((string)$x['last_message']),
+      'time'=>(int)$x['updated_at']
+    ],$rows)]);
+}
+function chat_admin_history(PDO $db, array $input): never {
+    chat_require_admin($db);
+    $thread=(string)($input['thread']??'');
+    if (!preg_match('/^[a-f0-9]{32}$/D',$thread)) fail('Conversa inválida.');
+    $q=$db->prepare('SELECT id FROM chat_threads WHERE id=?');$q->execute([$thread]);
+    if (!$q->fetchColumn()) fail('Conversa não encontrada.',404);
+    response(['ok'=>true,'messages'=>chat_messages($db,$thread)]);
+}
+function chat_admin_reply(PDO $db, array $input): never {
+    chat_require_admin($db);
+    $thread=(string)($input['thread']??'');
+    $body=trim((string)($input['message']??''));
+    if (!preg_match('/^[a-f0-9]{32}$/D',$thread) || chat_length($body)<1 || chat_length($body)>1500)
+        fail('Informe uma resposta com até 1.500 caracteres.');
+    $q=$db->prepare('SELECT id FROM chat_threads WHERE id=?');$q->execute([$thread]);
+    if (!$q->fetchColumn()) fail('Conversa não encontrada.',404);
+    $db->prepare('INSERT INTO chat_messages(id,thread_id,sender,body,created_at) VALUES(?, ?,"operator",?,?)')
+       ->execute([bin2hex(random_bytes(16)),$thread,$body,time()]);
+    $db->prepare('UPDATE chat_threads SET updated_at=? WHERE id=?')->execute([time(),$thread]);
+    response(['ok'=>true,'messages'=>chat_messages($db,$thread)]);
+}

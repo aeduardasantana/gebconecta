@@ -283,17 +283,26 @@ try {
     $dir=runtime_private_dir();
     $key=secret($dir);
     $pdo=db($dir);
+    require_once __DIR__ . '/chat-functions.php';
+    chat_setup($pdo);
+    if (empty($_SESSION['google_nonce'])) $_SESSION['google_nonce']=bin2hex(random_bytes(24));
     $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';
     if($method==='GET'){
         if(($_GET['action']??'')!=='status')fail('Recurso não encontrado.',404);
-        response(['ok'=>true,'configured'=>sender()!=='','csrf'=>csrf_token(),'account'=>session_user($pdo)]);
+        response(['ok'=>true,'googleClientId'=>chat_google_id(),'googleNonce'=>$_SESSION['google_nonce'], 'csrf'=>csrf_token(),'account'=>session_user($pdo),'isAdmin'=>chat_is_admin(session_user($pdo))]);
     }
     if($method!=='POST')fail('Método não permitido.',405);
     $input=body();
     check_csrf($input);
     switch($input['action']??'') {
-      case 'request_code': send_otp($pdo,$key,$input);
-      case 'verify_code': verify_otp($pdo,$key,$input);
+      case 'request_code':
+      case 'verify_code': fail('O ChatGEB utiliza agora apenas a conta Google para entrar.',410);
+      case 'google_login': chat_google_login($pdo,$dir,$input);
+      case 'chat_history': chat_history($pdo);
+      case 'chat_send': chat_send($pdo,$key,$input);
+      case 'admin_threads': chat_admin_threads($pdo);
+      case 'admin_history': chat_admin_history($pdo,$input);
+      case 'admin_reply': chat_admin_reply($pdo,$input);
       case 'save_profile': save_profile($pdo,$input);
       case 'logout':
         $_SESSION=[];

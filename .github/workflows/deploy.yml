@@ -41,12 +41,16 @@ jobs:
           cp -R agenzap/assets dist/agenzap/assets
           cp chatgeb/index.html dist/chatgeb/index.html
           cp chatgeb/api.php dist/chatgeb/api.php
+          cp chatgeb/chat-functions.php dist/chatgeb/chat-functions.php
+          cp chatgeb/google-config.php dist/chatgeb/google-config.php
           cp chatgeb/mail-config.php dist/chatgeb/mail-config.php
           test -s dist/index.html
           test -s dist/agenzap/index.html
           test -s dist/agenzap/assets/index-Bw6LpoUg.js
           test -s dist/chatgeb/index.html
           test -s dist/chatgeb/api.php
+          test -s dist/chatgeb/chat-functions.php
+          test -s dist/chatgeb/google-config.php
           test -s dist/chatgeb/mail-config.php
           grep -q "from_email.*=> ''" dist/chatgeb/mail-config.php
           grep -q 'href="./agenzap/"' dist/index.html
