@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#20252B">
+<title>ChatGEB | Acesso por e-mail — teste privado</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#20252b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{min-height:100dvh;display:flex;flex-direction:column}
+header{background:#20252b;color:#fff;padding:14px max(18px,calc((100vw - 970px)/2));font-size:15px;font-weight:800}
+header small{font-size:10px;color:#e6c178;background:#414044;border-radius:4px;padding:4px 6px;margin-left:8px}
+main{width:min(970px,100%);padding:24px 18px;margin:auto;flex:1;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:1.15fr 0.85fr;align-items:center;gap:40px;width:100%}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.045em;line-height:1.08;margin:12px 0}
+h2{font-size:22px;letter-spacing:-.035em;margin:0 0 6px}
+p{font-size:14px;line-height:1.6;color:#5f5b55}
+.eyebrow{color:#8d691d;text-transform:uppercase;letter-spacing:.1em;font-weight:800;font-size:11px}
+.card{background:#fff;border:1px solid #e6dccd;border-radius:16px;padding:24px;box-shadow:0 14px 40px #20252b09;width:100%}
+.stack{display:grid;gap:13px}
+label{display:grid;gap:7px;font-size:13px;font-weight:700}
+input[type="text"],input[type="email"],input[type="date"],input[type="tel"],input[inputmode="numeric"]{min-height:46px;width:100%;border:1px solid #c9c3b7;border-radius:8px;padding:11px;background:#fff;color:#20252b}
+input:focus-visible,button:focus-visible{outline:3px solid #c89739;outline-offset:2px}
+button{min-height:45px;background:#20252b;border:1px solid #20252b;border-radius:8px;color:white;font-weight:750;padding:10px 14px}
+button:disabled{opacity:.55;cursor:wait}
+button.alt{color:#20252b;background:white;border-color:#cbc4b7}
+button:hover:not(:disabled){border-color:#a47726}
+.note{background:#fff4db;border:1px solid #e8d3a7;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55;color:#715326}
+.message{font-size:13px;line-height:1.5;min-height:19px;color:#1b6645}
+.message.error{color:#b42318}
+.shortfields{display:grid;grid-template-columns:.75fr .65fr 1.5fr;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:12px;font-weight:450;line-height:1.5}
+.check input{margin-top:4px}
+.meta{font-size:11px;color:#726c63}
+footer{text-align:center;padding:14px 18px;border-top:1px solid #20252b15;font-size:11px;color:#797168}
+[hidden]{display:none!important}
+@media(max-width:720px){
+main{display:block;padding:24px 18px}
+.grid{display:flex;flex-direction:column;align-items:stretch;gap:17px}
+h1{font-size:30px}
+.lead{margin:0}
+.card{padding:19px}
+.shortfields{grid-template-columns:.8fr .65fr 1.5fr}
+}
+@media(max-width:360px){.shortfields{grid-template-columns:1fr 1fr}.shortfields label:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){button{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>GEB Conecta <small>ACESSO — LABORATÓRIO PRIVADO</small></header>
+  <main>
+    <div class="grid">
+      <section aria-label="Sobre a plataforma">
+        <span class="eyebrow">Acesso por e-mail</span>
+        <h1>Um acesso para conversar com o GEB.</h1>
+        <p class="lead">Confirme seu e-mail por código e preencha seu cadastro. Os dados poderão ser editados depois.</p>
+        <p class="meta">Este teste é restrito ao e-mail do administrador e não permite atendimento de clientes externos.</p>
+      </section>
+      <section class="card" id="paneEmail" aria-labelledby="titleEmail">
+        <h2 id="titleEmail">Entrar com e-mail</h2>
+        <p>Use o e-mail autorizado no laboratório. Um código será enviado a ele.</p>
+        <form id="formEmail" class="stack">
+          <label>E-mail
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+          </label>
+          <button type="submit">Receber código</button>
+        </form>
+      </section>
+      <section class="card" id="paneCode" aria-labelledby="titleCode" hidden>
+        <h2 id="titleCode">Confirmar código</h2>
+        <p>Digite os seis números enviados para <strong id="recipient"></strong>. Validade de 10 minutos.</p>
+        <form id="formCode" class="stack">
+          <label>Código de verificação
+            <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+          </label>
+          <button type="submit">Confirmar acesso</button>
+          <button id="backEmail" type="button" class="alt">Alterar e-mail</button>
+        </form>
+      </section>
+      <section class="card" id="paneProfile" aria-labelledby="titleProfile" hidden>
+        <h2 id="titleProfile">Completar cadastro</h2>
+        <p id="profileInfo">Seu e-mail já foi confirmado.</p>
+        <form id="formProfile" class="stack">
+          <label>Nome completo
+            <input id="fullName" type="text" autocomplete="name" maxlength="120" required>
+          </label>
+          <div class="shortfields">
+            <label>DDI
+              <input id="ddi" type="tel" inputmode="tel" value="+55" placeholder="+55" required>
+            </label>
+            <label>DDD
+              <input id="ddd" type="tel" inputmode="numeric" placeholder="62" required>
+            </label>
+            <label>WhatsApp
+              <input id="number" type="tel" inputmode="tel" placeholder="999999999" required>
+            </label>
+          </div>
+          <label>Data de nascimento
+            <input id="birthDate" type="date" autocomplete="bday" required>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="birthdayOptIn">
+            <span>Desejo receber uma mensagem de aniversário no ChatGEB. Posso alterar esta preferência depois.</span>
+          </label>
+          <button type="submit">Salvar cadastro</button>
+          <button id="signOutFromProfile" class="alt" type="button">Sair da conta</button>
+        </form>
+      </section>
+      <section class="card" id="paneReady" aria-labelledby="titleReady" hidden>
+        <h2 id="titleReady">Cadastro atualizado</h2>
+        <p><strong id="readyName"></strong>, seu cadastro de teste foi salvo e poderá ser editado.</p>
+        <div class="stack">
+          <div class="note">A conta está identificada, mas a conexão pública com os chats e as notificações ainda será implementada. O laboratório de conversas existente permanece separado.</div>
+          <button id="editProfile">Editar meus dados</button>
+          <button id="signOut" class="alt">Sair da conta</button>
+        </div>
+      </section>
+    </div>
+    <div id="feedback" role="status" aria-live="polite" class="message" style="width:min(970px,100%);margin:14px auto 0"></div>
+  </main>
+  <footer>ChatGEB · Protótipo privado de autenticação · Não usar dados de pacientes</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var state={email:'',token:'',account:null,busy:false};
+var panels=['Email','Code','Profile','Ready'];
+var feedback=document.getElementById('feedback');
+function show(name){
+ panels.forEach(function(n){document.getElementById('pane'+n).hidden=n!==name;});
+ feedback.textContent='';feedback.classList.remove('error');
+ var focus={Email:'email',Code:'code',Profile:'fullName',Ready:'editProfile'}[name];
+ document.getElementById(focus).focus({preventScroll:true});
+}
+function message(text,isError){
+ feedback.textContent=text||'';
+ feedback.classList.toggle('error',!!isError);
+}
+function busy(flag){
+ state.busy=flag;
+ document.querySelectorAll('button').forEach(function(b){b.disabled=flag;});
+}
+function server(method,args,onSuccess){
+ if(!globalThis.google || !google.script || !google.script.run){
+  message('Esta tela deve ser aberta no Google Apps Script. O envio de códigos não funciona como HTML estático.',true);return;
+ }
+ busy(true);
+ var runner=google.script.run.withSuccessHandler(function(result){busy(false);onSuccess(result);})
+ .withFailureHandler(function(err){busy(false);message(err&&err.message?err.message:'Falha na conexão com o servidor.',true);});
+ runner[method].apply(runner,args);
+}
+function accountLoad(a) {
+ state.account=a;
+ document.getElementById('fullName').value=a.fullName||'';
+ document.getElementById('ddi').value=a.ddi||'+55';
+ document.getElementById('ddd').value=a.ddd||'';
+ document.getElementById('number').value=a.number||'';
+ document.getElementById('birthDate').value=a.birthDate||'';
+ document.getElementById('birthdayOptIn').checked=!!a.birthdayOptIn;
+ document.getElementById('profileInfo').textContent='E-mail verificado: '+a.email;
+ document.getElementById('readyName').textContent=a.fullName||'';
+ show(a.profileComplete?'Ready':'Profile');
+}
+document.getElementById('formEmail').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var email=document.getElementById('email').value.trim();
+ if(!document.getElementById('email').checkValidity())return message('Informe um e-mail válido.',true);
+ state.email=email;
+ server('authRequestCode',[email],function(r){document.getElementById('recipient').textContent=email;show('Code');message(r.message,false);});
+});
+document.getElementById('formCode').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var code=document.getElementById('code').value.trim();
+ if(!/^[0-9]{6}$/.test(code))return message('O código deve ter seis números.',true);
+ server('authVerifyCode',[state.email,code],function(r){
+  state.token=r.sessionToken;
+  sessionStorage.setItem('chatgeb_poc_token',state.token);
+  accountLoad(r.account);
+ });
+});
+document.getElementById('backEmail').addEventListener('click',function(){show('Email');});
+document.getElementById('formProfile').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var data={
+  fullName:document.getElementById('fullName').value.trim(),
+  ddi:document.getElementById('ddi').value.trim(),
+  ddd:document.getElementById('ddd').value.trim(),
+  number:document.getElementById('number').value.trim(),
+  birthDate:document.getElementById('birthDate').value,
+  birthdayOptIn:document.getElementById('birthdayOptIn').checked
+ };
+ server('authSaveProfile',[state.token,data],function(account){accountLoad(account);message('Cadastro salvo. Você pode editá-lo quando quiser.',false);});
+});
+function signOut(){
+ var token=state.token;state.token='';state.account=null;
+ sessionStorage.removeItem('chatgeb_poc_token');
+ if(token)server('authSignOut',[token],function(){show('Email');});
+ else show('Email');
+}
+document.getElementById('signOut').addEventListener('click',signOut);
+document.getElementById('signOutFromProfile').addEventListener('click',signOut);
+document.getElementById('editProfile').addEventListener('click',function(){show('Profile');});
+var existing=sessionStorage.getItem('chatgeb_poc_token');
+if(existing){
+ state.token=existing;
+ server('authGetProfile',[existing],function(account){accountLoad(account);});
+}else{show('Email');}
+})();
+</script>
+</body>
+</html>
