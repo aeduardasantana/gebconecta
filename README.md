@@ -28,3 +28,13 @@ O workflow .github/workflows/deploy.yml realiza publicação FTP dos arquivos p�
 
 ## Configuração pendente
 No Google Cloud Console, cadastrar cliente OAuth do tipo Aplicativo Web com origem JavaScript autorizada https://agenzap.compassrosesystems.com.br, copiar o **Client ID**, e informar em chatgeb/google-config.php, sem segredo nem senha. Depois, publicar e testar a opção Google e o chat visitante no navegador.
+
+## Identificação opcional de visitantes (entrega 18/12/2026)
+A conversa começa sem cadastro, identificada para o próprio visitante como **Anônimo**. Na primeira abertura aparece um convite, que pode ser ignorado, para informar nome/apelido, e-mail e telefone. Esses campos são opcionais, podem ser alterados ou apagados no chat, **não verificam a identidade e não vinculam contas Google**.
+
+O painel de atendimento autorizado mostra **Visitante #A1B2C3** (código ilustrativo derivado do ID aleatório da conversa), nome declarado, e-mail e telefone não verificados, e uma indicação aproximada do dispositivo (**Dispositivo móvel** ou **Computador**) com base no navegador, nunca no IP como identificador pessoal. Os dados declarados e a categoria de dispositivo são armazenados no **SQLite privado da Locaweb**, sem alteração nas planilhas do Drive ou no Apps Script. A migração para Apps Script/Sheets/Drive precisa de arquitetura própria e **não foi executada**.
+
+Códigos integrais da entrega, com as mudanças feitas diretamente no código e sem precisar copiar manualmente para a Locaweb:
+- [28 — interface index.html](https://docs.google.com/document/d/1BDNr8sD969LdNnGgcpu_YBTtfnPZ9seNrEsqvY0OJro/edit)
+- [29 — backend chat-functions.php](https://docs.google.com/document/d/1YMxqoYrrYSuGrPGBEdA0iuEHi_abCJ-1_1lZKIj5fSk/edit)
+- [30 — roteamento api.php](https://docs.google.com/document/d/16r3W0eNP966_Nw0atHe3a6er-HDzjvXnS5ejlzvSau0/edit)
