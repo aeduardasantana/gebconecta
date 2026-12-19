@@ -299,6 +299,8 @@ try {
       case 'verify_code': fail('O ChatGEB utiliza agora apenas a conta Google para entrar.',410);
       case 'google_login': chat_google_login($pdo,$dir,$input);
       case 'chat_history': chat_history($pdo);
+      case 'guest_profile': chat_guest_profile($pdo);
+      case 'guest_profile_save': chat_guest_profile_save($pdo,$input);
       case 'chat_send': chat_send($pdo,$key,$input);
       case 'admin_threads': chat_admin_threads($pdo);
       case 'admin_history': chat_admin_history($pdo,$input);

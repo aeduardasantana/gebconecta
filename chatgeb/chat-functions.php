@@ -44,6 +44,13 @@ function chat_setup(PDO $db): void {
       created_at INTEGER NOT NULL
     )');
     $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_limits_owner ON chat_limits(owner_hash, created_at)');
+    // Migração aditiva: identificação opcional informada pelo visitante.
+    $cols = array_column($db->query('PRAGMA table_info(chat_threads)')->fetchAll(), 'name');
+    foreach (['guest_name','guest_email','guest_phone','device_type'] as $col) {
+        if (!in_array($col,$cols,true)) {
+            $db->exec("ALTER TABLE chat_threads ADD COLUMN ".$col." TEXT NOT NULL DEFAULT ''");
+        }
+    }
     // Compatibilidade com contas criadas na versão inicial de autenticação por e-mail.
     $columns = $db->query('PRAGMA table_info(accounts)')->fetchAll();
     $hasSub = false;
@@ -157,7 +164,7 @@ function chat_google_login(PDO $db, string $privateDir, array $input): never {
             $q->execute([$google['email'],$accountId]);
             if (!$q->fetchColumn()) $db->prepare('UPDATE accounts SET email=?,updated_at=? WHERE id=?')->execute([$google['email'],time(),$accountId]);
         }
-        chat_merge_guest($db,(string)$accountId);
+        // Não vincular a identificação informal do visitante à identidade Google.
         $db->commit();
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
@@ -176,6 +183,50 @@ function chat_owner(PDO $db): array {
     if (session_user($db)) return ['account',(string)$_SESSION['user_id']];
     if (empty($_SESSION['guest_chat_id'])) $_SESSION['guest_chat_id']=bin2hex(random_bytes(24));
     return ['guest',(string)$_SESSION['guest_chat_id']];
+}
+function chat_device_type(): string {
+    // Tipo aproximado de aparelho, obtido pelo navegador; não serve para autenticação.
+    $ua=(string)($_SERVER['HTTP_USER_AGENT']??'');
+    if (($_SERVER['HTTP_SEC_CH_UA_MOBILE']??'')==='?1' ||
+        preg_match('/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i',$ua)) return 'movel';
+    return $ua===''?'desconhecido':'desktop';
+}
+function chat_guest_data(PDO $db,string $thread): array {
+    $q=$db->prepare('SELECT guest_name,guest_email,guest_phone,device_type FROM chat_threads WHERE id=? AND owner_type="guest"');
+    $q->execute([$thread]);
+    $r=$q->fetch() ?: ['guest_name'=>'','guest_email'=>'','guest_phone'=>'','device_type'=>'desconhecido'];
+    return [
+      'name'=>(string)$r['guest_name'],'email'=>(string)$r['guest_email'],
+      'phone'=>(string)$r['guest_phone'],'device'=>(string)$r['device_type']
+    ];
+}
+function chat_guest_profile(PDO $db): never {
+    if (session_user($db)) fail('Identificação disponível somente para visitantes.',403);
+    $thread=chat_thread($db,true);
+    $db->prepare('UPDATE chat_threads SET device_type=? WHERE id=? AND owner_type="guest"')
+       ->execute([chat_device_type(),$thread]);
+    response(['ok'=>true,'visitorCode'=>strtoupper(substr($thread,0,6)),
+      'profile'=>chat_guest_data($db,$thread)]);
+}
+function chat_guest_profile_save(PDO $db,array $input): never {
+    if (session_user($db)) fail('Identificação disponível somente para visitantes.',403);
+    $name=trim((string)($input['name']??''));
+    $email=strtolower(trim((string)($input['email']??'')));
+    $phone=trim((string)($input['phone']??''));
+    $name=preg_replace('/\\s+/u',' ',$name) ?: '';
+    if (chat_length($name)>90 || preg_match('/[<>\\x00-\\x1F]/u',$name))
+        fail('Informe um nome com até 90 caracteres, sem símbolos inválidos.');
+    if ($email!=='' && (strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL)))
+        fail('Confira o e-mail informado.');
+    if ($phone!=='' && (!preg_match('/^[+0-9() .-]{8,25}$/D',$phone) ||
+        strlen(preg_replace('/\\D/','',$phone))<8 ||
+        strlen(preg_replace('/\\D/','',$phone))>15))
+        fail('Confira o telefone, incluindo DDD e DDI quando necessário.');
+    $thread=chat_thread($db,true);
+    $db->prepare('UPDATE chat_threads SET guest_name=?,guest_email=?,guest_phone=?,device_type=? WHERE id=? AND owner_type="guest"')
+       ->execute([$name,$email,$phone,chat_device_type(),$thread]);
+    response(['ok'=>true,'visitorCode'=>strtoupper(substr($thread,0,6)),
+      'profile'=>chat_guest_data($db,$thread)]);
 }
 function chat_thread(PDO $db, bool $create): ?string {
     [$type,$key]=chat_owner($db);
@@ -223,7 +274,7 @@ function chat_send(PDO $db, string $key, array $input): never {
         $db->prepare('INSERT INTO chat_limits(owner_hash,ip_hash,created_at) VALUES(?,?,?)')->execute([$hash,$ipHash,$now]);
         $db->prepare('INSERT INTO chat_messages(id,thread_id,sender,body,created_at) VALUES(?, ?,"visitor",?,?)')
           ->execute([bin2hex(random_bytes(16)),$thread,$body,$now]);
-        $db->prepare('UPDATE chat_threads SET updated_at=? WHERE id=?')->execute([$now,$thread]);
+        $db->prepare('UPDATE chat_threads SET updated_at=?,device_type=? WHERE id=?')->execute([$now,chat_device_type(),$thread]);
         $db->commit();
     } catch(Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
@@ -237,15 +288,28 @@ function chat_require_admin(PDO $db): void {
 function chat_admin_threads(PDO $db): never {
     chat_require_admin($db);
     $rows=$db->query('SELECT t.id,t.owner_type,t.channel,t.updated_at,
+        t.guest_name,t.guest_email,t.guest_phone,t.device_type,
         (SELECT m.body FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_message,
         a.full_name,a.email FROM chat_threads t
         LEFT JOIN accounts a ON (t.owner_type="account" AND t.owner_key=a.id)
+        WHERE EXISTS(SELECT 1 FROM chat_messages m2 WHERE m2.thread_id=t.id)
+           OR t.guest_name<>"" OR t.guest_email<>"" OR t.guest_phone<>""
         ORDER BY t.updated_at DESC LIMIT 80')->fetchAll();
-    response(['ok'=>true,'threads'=>array_map(static fn($x)=>[
-      'id'=>$x['id'],'name'=>$x['owner_type']==='guest'?'Visitante':($x['full_name']?:$x['email']),
-      'channel'=>$x['channel'],'preview'=>chat_preview((string)$x['last_message']),
-      'time'=>(int)$x['updated_at']
-    ],$rows)]);
+    response(['ok'=>true,'threads'=>array_map(static function($x) {
+      $guest=$x['owner_type']==='guest';
+      $code=strtoupper(substr((string)$x['id'],0,6));
+      return [
+        'id'=>$x['id'],'name'=>$guest?'Visitante #'.$code:($x['full_name']?:$x['email']),
+        'visitorCode'=>$guest?$code:'',
+        'contactName'=>$guest?(string)$x['guest_name']:'',
+        'email'=>$guest?(string)$x['guest_email']:(string)$x['email'],
+        'phone'=>$guest?(string)$x['guest_phone']:'',
+        'device'=>$x['device_type']==='movel'?'Dispositivo móvel':($x['device_type']==='desktop'?'Computador':'Não identificado'),
+        'identityVerified'=>!$guest,
+        'channel'=>$x['channel'],'preview'=>chat_preview((string)$x['last_message']),
+        'time'=>(int)$x['updated_at']
+      ];
+    },$rows)]);
 }
 function chat_admin_history(PDO $db, array $input): never {
     chat_require_admin($db);
