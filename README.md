@@ -136,3 +136,16 @@ Códigos atualizados para consulta no Drive:
 - Novo ícone PWA: `chatgeb/icon-geb.svg`, com **GEB em letras de alto contraste dentro de um balão de conversa**. Substitui o ícone com digital no favicon, no manifesto de instalação, nas notificações e na tela de administração. O antigo SVG com digital permanece no repositório apenas como histórico e para instalações legadas.
 - Código atualizado disponível no [Google Docs — 52](https://docs.google.com/document/d/11jJ7uYe784UcKVckojzHNLiFGLKBV5VDVaoZJeqQgks/edit). Nenhuma cópia manual no Apps Script é necessária.
 - GitHub commit de implementação: `9b5bc16ebdbe51cd5134591e25e6966d2618009e`. A publicação depende da conclusão do workflow FTP. Usuários com aplicativo já instalado podem precisar atualizar o ícone mediante reinstalação, sem apagar os dados do site.
+
+## Separação dos projetos: AgenZap e ChatGEB — 21/12/2026
+
+A partir desta data, **o ChatGEB tem repositório independente**: [aeduardasantana/ChatGEB](https://github.com/aeduardasantana/ChatGEB).
+
+- **AgenZap e home atual:** permanecem neste repositório e na pasta pública atual `public_html/agenzap/`, sem mudança de URL ou de seus arquivos.
+- **ChatGEB novo:** o repositório independente publica em `public_html/chatgeb/`, vinculado ao subdomínio `chatgeb.compassrosesystems.com.br`.
+- **ChatGEB legado:** os arquivos antigos `chatgeb/` neste repositório e na antiga hospedagem foram **preservados temporariamente**, para não interromper atendimentos em andamento. Não criar novas funcionalidades nessa cópia. Não excluir arquivos ou banco antes de homologar o subdomínio.
+- A nova aplicação adapta o cookie de sessão à raiz do subdomínio e referencia o mesmo local de banco privado, quando as duas pastas pertencem à mesma conta de hospedagem.
+- A instalação PWA, as permissões Push e sessões anônimas pertencem à origem anterior: um novo domínio não transfere esses estados automaticamente. O histórico persistido em banco não deve ser apagado; acesso de visitantes anônimos à sessão anterior pode requerer migração adicional.
+- **Ainda faltam:** ativação/HTTPS do subdomínio no painel Locaweb, origem JavaScript `https://chatgeb.compassrosesystems.com.br` no OAuth Google, homologação real do login, conversas, Meet, notificações e redirecionamentos. Somente então atualizar o link ChatGEB na home antiga e descontinuar a rota legada.
+
+**Não editar as credenciais FTP em arquivos:** secrets do GitHub `HOST`, `USER`, `PASS`.
