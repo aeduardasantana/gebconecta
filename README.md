@@ -56,3 +56,33 @@ Códigos integrais da entrega, com as mudanças feitas diretamente no código e 
 - [35 — Interface com alertas](https://docs.google.com/document/d/19Sbc3ep5ib5j8E_G7RP9Ft-RM8IDqL7txrA-sGJVd4E/edit)
 - [36 — API integrada](https://docs.google.com/document/d/1-B44dp44oZlpRMGM9WmKbzKg1UowsVR5AaqD88xFJJo/edit)
 - [37 — Conversas com disparos](https://docs.google.com/document/d/1ekEYgcsIlnY3ZBlU46syvhPMq8Egzu4Dr9QrdX3y_SU/edit)
+
+## Atendimento multicanal (21/12/2026)
+
+O ChatGEB passou a ser uma única central para seis áreas, cada uma com histórico próprio e link de entrada direto. A escolha de área é obrigatória na interface atual; não é necessário cadastro para conversar. O login Google segue disponível; somente a conta administrativa autorizada tem acesso à Caixa de atendimento, com filtro por área. O botão de administração também aparece na entrada após a autenticação.
+
+| Área | Link direto |
+| --- | --- |
+| GEB Saúde | https://agenzap.compassrosesystems.com.br/chatgeb/?canal=saude |
+| GEB Educação | https://agenzap.compassrosesystems.com.br/chatgeb/?canal=educacao |
+| GEB Empresarial | https://agenzap.compassrosesystems.com.br/chatgeb/?canal=empresarial |
+| GEB Inclusão | https://agenzap.compassrosesystems.com.br/chatgeb/?canal=inclusao |
+| GEB Tecnologia | https://agenzap.compassrosesystems.com.br/chatgeb/?canal=tecnologia |
+| Eduarda Bispo | https://agenzap.compassrosesystems.com.br/chatgeb/?canal=eduarda |
+
+O roteamento é baseado no parâmetro `canal`, validado no servidor. Cada canal recebe sua própria conversa por visitante ou conta Google; o histórico anterior de `institucional` permanece disponível no filtro da administração. Não há compartilhamento automático das conversas entre canais.
+
+A identificação do remetente passou de "Pessoa em atendimento" para **Anônimo** ou o nome declarado voluntariamente pelo visitante. Para a administração, continua **Visitante #XXXXXX** com canal, contatos não verificados e tipo de dispositivo. O aviso de privacidade agora explica que a mensagem será direcionada à área escolhida e lida pelo atendimento autorizado; somente alerta contra envio de senhas e códigos.
+
+Os avisos visuais foram reforçados com **efeito de pulsação de alto contraste** ao chegar uma nova mensagem e indicador pulsante no botão da Caixa de atendimento. A animação é desativada quando o dispositivo pede redução de movimentos. O som continua opt-in.
+
+**Artigos do Blog GEB:** o rodapé consulta o catálogo público `https://blog.grupoeduardabispo.com.br/conteudo/indices/catalogo-integral.js`. Ao selecionar um canal, mostra até quatro artigos publicados na data mais recente da editoria correspondente; "Eduarda Bispo" usa Desenvolvimento. Sem canal selecionado, exibe a última data do catálogo inteiro. Se o arquivo não estiver acessível, exibe somente o link para o Blog GEB, sem inventar artigos. Os links são validados para o domínio oficial.
+
+**Limite atual:** estes endereços já funcionam como destinos do ChatGEB, mas a substituição dos links de WhatsApp em todos os sites externos do grupo é uma tarefa separada e não foi aplicada automaticamente a outros repositórios. O ChatGEB público continua armazenando mensagens na área privada SQLite da Locaweb, e não no Google Drive/Apps Script.
+
+### Código atualizado no Google Docs
+- [39 — Interface por canal e artigos](https://docs.google.com/document/d/1joULq4Ohslu0I_v5OGawcLkpoSwVVBiYh0nxMKzETLk/edit)
+- [40 — Backend isolado por canal](https://docs.google.com/document/d/1_snUiq3lJjyatB5qwAF8T_zHSQ_UxvROsOy6069_Opo/edit)
+- [41 — Rotas da API](https://docs.google.com/document/d/1S-hFsqVew9qnOjFcivgkDHJHfip5XVzkuFmnqai7nWU/edit)
+
+**Verificação:** commit `135768b74a20752f45e072a7be214673b25e69b8`. GitHub Actions `50890970163`, concluído com sucesso no FTP; envio por HTTP e carregamento real do feed do blog precisam ser verificados no navegador.
