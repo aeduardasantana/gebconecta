@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#20252b">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon-digital.svg">
 <meta name="description" content="ChatGEB: atendimento geral acessível, com conversa como visitante ou entrada por conta Google.">
 <title>ChatGEB | Atendimento GEB</title>
 <style>
@@ -139,7 +140,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 <section id="welcomeView" class="welcome">
   <div><span class="eyebrow">Atendimento do Grupo Eduarda Bispo</span><h1>Como podemos ajudar?</h1><p>Escolha com qual área deseja conversar. O atendimento começa sem cadastro; se preferir, você também pode entrar com Google.</p><p class="small">O mesmo ChatGEB atende diferentes áreas, com conversas separadas para cada uma.</p>
 <div class="channel-field channel-choice"><label for="welcomeChannel">Quero falar com</label><select id="welcomeChannel" required aria-describedby="welcomeChannelHelp"><option value="">Selecione uma área do GEB</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><span id="welcomeChannelHelp" class="small">A escolha identifica o atendimento e pode ser alterada depois.</span></div></div>
-  <div class="panel"><h2>Comece seu atendimento</h2><div class="cards"><button id="enterGuest" class="choice" type="button">Começar a conversar</button><button id="enterStaff" class="choice alt" type="button" hidden>Abrir minha caixa de atendimento</button><p class="hint">Você pode começar agora. O acesso de visitante é temporário.</p><div role="separator" class="small" style="text-align:center">ou</div><div class="channel-choice"><strong>Já tem uma conta ou atende pelo GEB?</strong><p class="hint" style="margin-top:6px">Use sua conta Google. Quem está autorizado a atender terá acesso à Caixa de atendimento.</p></div><div id="googleButton" aria-label="Entrar com Google"></div><p id="googleMsg" class="small" role="status" aria-live="polite">Preparando acesso Google…</p></div><p id="welcomeMessage" class="error" role="alert"></p></div>
+  <div class="panel"><h2>Atendimento ao cliente</h2><div class="cards"><button id="enterGuest" class="choice" type="button">Conversar sem cadastro</button><button id="enterStaff" class="choice alt" type="button" hidden>Abrir minha caixa de atendimento</button><p class="hint">Você pode começar agora. O acesso de visitante é temporário.</p><div role="separator" class="small" style="text-align:center">ou</div><div class="channel-choice"><strong>Prefere entrar com Google?</strong><p class="hint" style="margin-top:6px">Esta opção também é para clientes. Entre com sua conta Google para acessar seu histórico de conversas.</p></div><div id="googleButton" aria-label="Entrar com Google"></div><p id="googleMsg" class="small" role="status" aria-live="polite">Preparando acesso Google…</p></div><p id="welcomeMessage" class="error" role="alert"></p></div>
 </section>
 <section id="chatView" class="chat" hidden aria-label="Conversa ChatGEB">
  <div class="chathead"><div class="area-identity"><h1 id="chatTitle">Conversa</h1><label for="chatChannel">Área de atendimento</label><select id="chatChannel"><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><p id="chatSubtitle">Atendimento do GEB</p></div><div class="actions"><button id="showAdmin" type="button" class="navbtn" hidden>Caixa da equipe <span id="adminUnread" class="flash-dot" hidden aria-label="Nova mensagem"></span></button><button id="editGuest" type="button" class="navbtn" hidden>Meu nome e contato</button><button id="showProfile" type="button" class="navbtn" hidden>Meu cadastro</button><button id="leaveChat" type="button" class="navbtn">Sair</button><button id="logout" type="button" class="navbtn" hidden>Sair da conta</button></div></div>
@@ -178,7 +179,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
  <form id="sendForm" class="composer"><label for="chatText">Sua mensagem</label><div class="sendline"><textarea id="chatText" maxlength="1500" placeholder="Escreva aqui o que você precisa…" required rows="2"></textarea><button id="sendButton" type="submit">Enviar</button></div><div id="sendMessage" role="status" aria-live="polite" class="small"></div></form>
 </section>
 <section id="profileView" class="profilebox" hidden><button id="backProfile" type="button" class="navbtn">← Voltar à conversa</button><div class="panel" style="margin-top:16px"><h2>Meu cadastro</h2><p id="profileEmail" class="small"></p><form id="profileForm" class="stack"><label class="field">Nome completo<input id="fullName" autocomplete="name" maxlength="120" required></label><div class="formgrid"><label class="field">DDI<input id="ddi" type="tel" value="+55" required></label><label class="field">DDD<input id="ddd" inputmode="numeric" required placeholder="62"></label><label class="field">WhatsApp<input id="number" type="tel" inputmode="tel" required></label></div><label class="field">Data de nascimento<input id="birthDate" type="date" required></label><label class="checkbox"><input id="birthdayOptIn" type="checkbox">Quero receber felicitações de aniversário quando o recurso estiver disponível.</label><button class="choice" type="submit">Salvar meus dados</button><p id="profileStatus" class="small" role="status" aria-live="polite"></p></form></div></section>
-<section id="adminView" hidden><div class="actions" style="margin-bottom:16px"><button id="backAdmin" type="button" class="navbtn">← Minha conversa</button></div><h1 style="font-size:30px">Caixa de atendimento</h1><p>Mensagens recebidas pelos canais do Grupo Eduarda Bispo. Somente contas autorizadas podem visualizar e responder.</p><div class="admin-filter"><label for="adminChannelFilter">Filtrar por área</label><select id="adminChannelFilter"><option value="">Todas as áreas</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option><option value="institucional">Atendimento geral — histórico anterior</option></select></div><div class="split"><div id="adminList" class="listbox"><p class="small">Carregando conversas…</p></div><div class="chat" style="min-height:520px"><div class="chathead"><div><h2 id="adminTitle" style="margin:0">Escolha uma conversa</h2><p id="adminIdentity" class="small" style="margin:5px 0 0"></p></div></div><section id="adminMeetBox" class="meetadmin" hidden aria-label="Gerenciar solicitação de videochamada">
+<section id="adminView" hidden><div class="actions" style="margin-bottom:16px"><button id="backAdmin" type="button" class="navbtn">← Atendimento público</button></div><h1 style="font-size:30px">Caixa de atendimento</h1><p>Mensagens recebidas pelos canais do Grupo Eduarda Bispo. Somente contas autorizadas podem visualizar e responder.</p><div class="admin-filter"><label for="adminChannelFilter">Filtrar por área</label><select id="adminChannelFilter"><option value="">Todas as áreas</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option><option value="institucional">Atendimento geral — histórico anterior</option></select></div><div class="split"><div id="adminList" class="listbox"><p class="small">Carregando conversas…</p></div><div class="chat" style="min-height:520px"><div class="chathead"><div><h2 id="adminTitle" style="margin:0">Escolha uma conversa</h2><p id="adminIdentity" class="small" style="margin:5px 0 0"></p></div></div><section id="adminMeetBox" class="meetadmin" hidden aria-label="Gerenciar solicitação de videochamada">
   <strong>Videochamada com este contato</strong>
   <p id="adminMeetText" role="status" aria-live="polite"></p>
   <label for="adminMeetUrl" id="adminMeetUrlLabel" hidden>Cole o link do Google Meet criado para esta conversa</label>
@@ -195,6 +196,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 'use strict';
 const CHANNELS={saude:'GEB Saúde',educacao:'GEB Educação',empresarial:'GEB Empresarial',inclusao:'GEB Inclusão',tecnologia:'GEB Tecnologia',eduarda:'Eduarda Bispo',institucional:'Atendimento geral (histórico anterior)'};
 const BLOG_CAT={saude:'Saúde',educacao:'Educação',empresarial:'Empresarial',inclusao:'Inclusão',tecnologia:'Tecnologia',eduarda:'Desenvolvimento'};
+const staffMode=new URLSearchParams(location.search).get('acesso')==='equipe';
 const sourceParam=new URLSearchParams(location.search).get('canal')||'';
 const initialChannel=Object.hasOwn(CHANNELS,sourceParam)&&sourceParam!=='institucional'?sourceParam:'';
 const state={csrf:'',account:null,isAdmin:false,clientId:'',googleNonce:'',view:'welcomeView',selectedThread:'',lastMessages:'',lastAdminMessages:'',ready:false,guest:null,guestPromptDismissed:false,installPromptDismissed:false,appInstallAcknowledged:false,guestCode:'',vapidPublicKey:'',notificationsEnabled:false,pushSubscribed:false,chatSeen:null,adminSeen:null,channel:initialChannel,adminFilter:'',selectedContactName:'',selectedChannel:'',blogArticles:null,meetSeen:{},adminMeetSeen:null,meetState:null};
@@ -214,9 +216,9 @@ async function api(action,data={}){
 function signed(){return !!state.account;}
 function setAccount(account,isAdmin){
  state.account=account||null;state.isAdmin=!!isAdmin;
- $('showProfile').hidden=!signed();$('editGuest').hidden=signed();$('logout').hidden=!signed();$('showAdmin').hidden=!state.isAdmin;
- $('enterGuest').textContent=signed()?'Acessar minha conversa':'Começar a conversar';
- $('enterStaff').hidden=!state.isAdmin;
+ $('showProfile').hidden=!signed();$('editGuest').hidden=signed();$('logout').hidden=!signed();$('showAdmin').hidden=!state.isAdmin||!staffMode;
+ $('enterGuest').textContent=signed()?'Acessar minha conversa':'Conversar sem cadastro';
+ $('enterStaff').hidden=true;
  $('chatTitle').textContent=signed()?'Minha conversa':'Conversa como visitante';
  $('chatSubtitle').textContent=signed()?'Conectado: '+state.account.email:
   'Você está como '+(state.guest&&state.guest.name?state.guest.name:'Anônimo');
@@ -760,7 +762,7 @@ function initGoogle(clientId){
   }
   google.accounts.id.initialize({client_id:clientId,nonce:state.googleNonce,callback:async function(result){
    notice('googleMsg','Confirmando sua conta…');
-   try{const res=await api('google_login',{credential:result.credential});state.csrf=res.csrf;setAccount(res.account,res.isAdmin);state.lastMessages='';state.chatSeen=null;state.adminSeen=null;if(state.notificationsEnabled && 'Notification' in window && Notification.permission==='granted')pushSubscribe().catch(()=>{});if(state.isAdmin&&!state.channel){await openStaff()}else{await enterChat(false)}notice('googleMsg','');}catch(e){notice('googleMsg',e.message,true);}
+   try{const res=await api('google_login',{credential:result.credential});state.csrf=res.csrf;setAccount(res.account,res.isAdmin);state.lastMessages='';state.chatSeen=null;state.adminSeen=null;if(state.notificationsEnabled && 'Notification' in window && Notification.permission==='granted')pushSubscribe().catch(()=>{});if(state.isAdmin&&staffMode){await openStaff()}else{await enterChat(false)}notice('googleMsg','');}catch(e){notice('googleMsg',e.message,true);}
   },auto_select:false,ux_mode:'popup'});
   google.accounts.id.renderButton(container,{theme:'outline',size:'large',text:'signin_with',shape:'rectangular',width:300,locale:'pt-BR'});
   notice('googleMsg','Não é necessário criar uma nova senha.');
@@ -808,7 +810,7 @@ async function loadThreads(){
 }
 async function loadAdminMessages(){if(!state.selectedThread)return;const r=await api('admin_history',{thread:state.selectedThread});renderMessages('adminMessages',r.messages,'operator');}
 async function openStaff(){
- if(!state.isAdmin)return;
+ if(!state.isAdmin||!staffMode)return;
  $('adminUnread').hidden=true;$('showAdmin').classList.remove('has-unread');
  view('adminView');location.hash='equipe';
  try{await loadThreads();}catch(e){$('adminList').textContent=e.message;}
@@ -822,7 +824,7 @@ $('adminChannelFilter').addEventListener('change',()=>{
  $('replyText').disabled=true;$('replyButton').disabled=true;
  $('adminMessages').replaceChildren();$('adminMeetBox').hidden=true;loadThreads().catch(e=>notice('replyStatus',e.message,true));
 });
-$('backAdmin').addEventListener('click',()=>enterChat(false));
+$('backAdmin').addEventListener('click',()=>{location.assign('./');});
 $('replyForm').addEventListener('submit',async event=>{event.preventDefault();if(!state.selectedThread)return;const msg=$('replyText').value.trim();if(!msg)return;$('replyButton').disabled=true;try{const r=await api('admin_reply',{thread:state.selectedThread,message:msg});$('replyText').value='';renderMessages('adminMessages',r.messages,'operator');notice('replyStatus','Resposta enviada.');await loadThreads();}catch(e){notice('replyStatus',e.message,true)}finally{$('replyButton').disabled=false;}});
 setInterval(()=>{
  if(!state.csrf)return;
@@ -833,7 +835,8 @@ setInterval(()=>{
 (async()=>{try{const s=await api('status');state.csrf=s.csrf;state.googleNonce=s.googleNonce||'';state.ready=true;state.vapidPublicKey=s.vapidPublicKey||'';setAccount(s.account,s.isAdmin);initGoogle(s.googleClientId||'');await restoreNotifications();$('welcomeChannel').value=state.channel;
  if(state.channel)$('chatChannel').value=state.channel;
  initArticles();
- if(s.account&&state.isAdmin&&(location.hash==='#equipe'||!state.channel)){await openStaff();}
+ if(staffMode&&!s.isAdmin){location.replace('./equipe/');return;}
+ if(s.account&&state.isAdmin&&staffMode){await openStaff();}
  else if(s.account&&state.channel){await enterChat(false);}
  else if(location.hash==='#guest'&&state.channel){await enterChat(true);}
  else {

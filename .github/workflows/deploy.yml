@@ -38,6 +38,10 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('chatgeb/index.html', 'utf8');
+          const adminHtml=fs.readFileSync('chatgeb/equipe/index.html','utf8');
+          const adminScript=adminHtml.match(/<script>([\\s\\S]*?)<\\/script>/);
+          if(!adminScript)throw new Error('Script da administração ausente');
+          new Function(adminScript[1]);
           const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/);
           if (!inlineScript) throw new Error('Script principal do ChatGEB ausente');
           new Function(inlineScript[1]);
@@ -48,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/agenzap dist/chatgeb
+          mkdir -p dist/agenzap dist/chatgeb/equipe
           cp index.html dist/index.html
           cp sw.js dist/sw.js
           cp agenzap/index.html dist/agenzap/index.html
@@ -56,6 +60,7 @@ jobs:
           cp agenzap/sw.js dist/agenzap/sw.js
           cp -R agenzap/assets dist/agenzap/assets
           cp chatgeb/index.html dist/chatgeb/index.html
+          cp chatgeb/equipe/index.html dist/chatgeb/equipe/index.html
           cp chatgeb/api.php dist/chatgeb/api.php
           cp chatgeb/chat-functions.php dist/chatgeb/chat-functions.php
           cp chatgeb/meet.php dist/chatgeb/meet.php
@@ -64,11 +69,14 @@ jobs:
           cp chatgeb/sw.js dist/chatgeb/sw.js
           cp chatgeb/manifest.webmanifest dist/chatgeb/manifest.webmanifest
           cp chatgeb/icon.svg dist/chatgeb/icon.svg
+          cp chatgeb/icon-digital.svg dist/chatgeb/icon-digital.svg
           cp chatgeb/mail-config.php dist/chatgeb/mail-config.php
           test -s dist/index.html
           test -s dist/agenzap/index.html
           test -s dist/agenzap/assets/index-Bw6LpoUg.js
           test -s dist/chatgeb/index.html
+          test -s dist/chatgeb/equipe/index.html
+          test -s dist/chatgeb/icon-digital.svg
           test -s dist/chatgeb/api.php
           test -s dist/chatgeb/chat-functions.php
           test -s dist/chatgeb/meet.php
