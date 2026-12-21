@@ -302,13 +302,13 @@ try {
       case 'request_code':
       case 'verify_code': fail('O ChatGEB utiliza agora apenas a conta Google para entrar.',410);
       case 'google_login': chat_google_login($pdo,$dir,$input);
-      case 'chat_history': chat_history($pdo);
-      case 'guest_profile': chat_guest_profile($pdo);
+      case 'chat_history': chat_history($pdo,$input);
+      case 'guest_profile': chat_guest_profile($pdo,$input);
       case 'guest_profile_save': chat_guest_profile_save($pdo,$input);
       case 'chat_send': chat_send($pdo,$key,$input,$dir);
       case 'push_subscribe': geb_push_register($pdo,$input);
       case 'push_unsubscribe': geb_push_unregister($pdo,$input);
-      case 'admin_threads': chat_admin_threads($pdo);
+      case 'admin_threads': chat_admin_threads($pdo,$input);
       case 'admin_history': chat_admin_history($pdo,$input);
       case 'admin_reply': chat_admin_reply($pdo,$input,$dir);
       case 'save_profile': save_profile($pdo,$input);

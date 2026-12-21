@@ -19,6 +19,30 @@
   max-width:1100px;margin:12px auto 0;padding:12px 17px;border:2px solid #C89739;border-radius:12px;
   background:#fff7df;color:#20252b;font-weight:700}
 .notify-banner button{background:#20252b;color:white;border:0;border-radius:8px;padding:8px 12px;min-height:38px}
+@keyframes gebAlertPulse{0%,100%{background:#fff7df;outline-color:#c89739}50%{background:#ffdd73;outline-color:#20252b}}
+@keyframes gebUnreadBlink{0%,100%{opacity:1}50%{opacity:.15}}
+.notify-banner.alert-flash{animation:gebAlertPulse 1.2s ease-in-out 6;outline:3px solid #c89739;outline-offset:2px}
+.flash-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b52a2a;margin-left:5px;animation:gebUnreadBlink 1.2s ease-in-out infinite}
+#showAdmin.has-unread{border:2px solid #c89739;background:#fff5d6}
+@media(prefers-reduced-motion:reduce){.notify-banner.alert-flash,.flash-dot{animation:none}}
+.channel-field{display:grid;gap:8px;font-size:14px;font-weight:750;max-width:460px;margin:16px 0}
+.channel-field select,.admin-filter select{background:#fff;color:#20252b;border:1px solid #bcb3a8;border-radius:9px;min-height:46px;padding:10px;font:inherit;width:100%}
+.channel-field select:focus-visible,.admin-filter select:focus-visible{outline:3px solid #c89739;outline-offset:2px}
+.channel-choice{border-radius:12px;border:1px solid #e2d8cb;padding:14px;background:#fffaf0}
+.area-identity{display:grid;gap:6px}
+.area-identity label{font-weight:750;font-size:13px}
+.area-identity select{min-height:43px;border-radius:8px;border:1px solid #c2b9ab;padding:8px;background:#fff;max-width:320px}
+.admin-filter{display:flex;align-items:center;gap:12px;max-width:600px;margin:14px 0 16px;flex-wrap:wrap}
+.admin-filter label{font-weight:750;font-size:14px;min-width:135px}
+.admin-filter select{flex:1;min-width:200px;width:auto}
+.article-links{margin:0;padding-left:19px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.article-links li{min-width:210px;max-width:400px;line-height:1.5}
+.article-links a{color:#20252b;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.articles-footer{width:100%;padding:12px clamp(16px,4vw,60px);border-top:1px solid #e2dace;background:#fcfaf6}
+.articles-footer h2{font-size:15px;margin:0 0 7px}
+.articles-footer p{font-size:12px;margin:0 0 7px}
+.articles-footer .more{display:inline-block;font-size:13px;font-weight:750;margin-top:7px;color:#20252b}
+
 @media(max-width:620px){.topbar{flex-wrap:wrap}.notification-actions{width:100%;justify-content:flex-start}}
 .brand-mark{background:#20252b;color:#fff;border-radius:10px;width:39px;height:39px;display:grid;place-items:center;font-size:13px}
 .top-note{font-size:13px;color:#675f56}.shell{display:flex;min-height:100vh;flex-direction:column}
@@ -75,11 +99,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 <p id="notificationHelp" class="small" role="status" aria-live="polite" style="max-width:1100px;margin:0 auto;padding:0 18px"></p>
 <main id="main">
 <section id="welcomeView" class="welcome">
-  <div><span class="eyebrow">Atendimento geral do GEB</span><h1>Como podemos ajudar?</h1><p>Você pode conversar sem fazer cadastro. Se quiser acessar sua conta e guardar seu histórico, entre com o Google.</p><p class="small">Poucos passos, instruções simples e atendimento acessível pelo celular ou computador.</p></div>
-  <div class="panel"><h2>Escolha como entrar</h2><div class="cards"><button id="enterGuest" class="choice" type="button">Conversar sem fazer login</button><p class="hint">Você pode começar agora. O acesso de visitante é temporário.</p><div role="separator" class="small" style="text-align:center">ou</div><div id="googleButton" aria-label="Entrar com Google"></div><p id="googleMsg" class="small" role="status" aria-live="polite">Preparando acesso Google…</p></div><p id="welcomeMessage" class="error" role="alert"></p></div>
+  <div><span class="eyebrow">Atendimento do Grupo Eduarda Bispo</span><h1>Como podemos ajudar?</h1><p>Escolha com qual área deseja conversar. O atendimento começa sem cadastro; se preferir, você também pode entrar com Google.</p><p class="small">O mesmo ChatGEB atende diferentes áreas, com conversas separadas para cada uma.</p>
+<div class="channel-field channel-choice"><label for="welcomeChannel">Quero falar com</label><select id="welcomeChannel" required aria-describedby="welcomeChannelHelp"><option value="">Selecione uma área do GEB</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><span id="welcomeChannelHelp" class="small">A escolha identifica o atendimento e pode ser alterada depois.</span></div></div>
+  <div class="panel"><h2>Comece seu atendimento</h2><div class="cards"><button id="enterGuest" class="choice" type="button">Começar a conversar</button><button id="enterStaff" class="choice alt" type="button" hidden>Abrir minha caixa de atendimento</button><p class="hint">Você pode começar agora. O acesso de visitante é temporário.</p><div role="separator" class="small" style="text-align:center">ou</div><div id="googleButton" aria-label="Entrar com Google"></div><p id="googleMsg" class="small" role="status" aria-live="polite">Preparando acesso Google…</p></div><p id="welcomeMessage" class="error" role="alert"></p></div>
 </section>
 <section id="chatView" class="chat" hidden aria-label="Conversa ChatGEB">
- <div class="chathead"><div><h1 id="chatTitle">Conversa</h1><p id="chatSubtitle">Atendimento geral do GEB</p></div><div class="actions"><button id="showAdmin" type="button" class="navbtn" hidden>Caixa da equipe</button><button id="editGuest" type="button" class="navbtn" hidden>Meu nome e contato</button><button id="showProfile" type="button" class="navbtn" hidden>Meu cadastro</button><button id="leaveChat" type="button" class="navbtn">Sair</button><button id="logout" type="button" class="navbtn" hidden>Sair da conta</button></div></div>
+ <div class="chathead"><div class="area-identity"><h1 id="chatTitle">Conversa</h1><label for="chatChannel">Área de atendimento</label><select id="chatChannel"><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><p id="chatSubtitle">Atendimento do GEB</p></div><div class="actions"><button id="showAdmin" type="button" class="navbtn" hidden>Caixa da equipe <span id="adminUnread" class="flash-dot" hidden aria-label="Nova mensagem"></span></button><button id="editGuest" type="button" class="navbtn" hidden>Meu nome e contato</button><button id="showProfile" type="button" class="navbtn" hidden>Meu cadastro</button><button id="leaveChat" type="button" class="navbtn">Sair</button><button id="logout" type="button" class="navbtn" hidden>Sair da conta</button></div></div>
 
  <section id="guestInvite" class="guestinvite" hidden aria-label="Identificação opcional">
    <p>Você está como <strong>Anônimo</strong>. Deseja informar seu nome, e-mail e telefone para facilitar o atendimento? Não é obrigatório.</p>
@@ -99,17 +124,22 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
    </form>
  </section>
  <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da conversa"><div class="empty">Escreva sua mensagem abaixo para iniciar a conversa.</div></div>
- <form id="sendForm" class="composer"><div class="info" id="chatAlert">Este é o atendimento geral. Não envie senhas, dados médicos ou informações confidenciais.</div><label for="chatText">Sua mensagem</label><div class="sendline"><textarea id="chatText" maxlength="1500" placeholder="Escreva aqui o que você precisa…" required rows="2"></textarea><button id="sendButton" type="submit">Enviar</button></div><div id="sendMessage" role="status" aria-live="polite" class="small"></div></form>
+ <form id="sendForm" class="composer"><div class="info" id="chatAlert">Sua mensagem será encaminhada à área escolhida e poderá ser consultada pela equipe autorizada do GEB. Não compartilhe senhas nem códigos de acesso.</div><label for="chatText">Sua mensagem</label><div class="sendline"><textarea id="chatText" maxlength="1500" placeholder="Escreva aqui o que você precisa…" required rows="2"></textarea><button id="sendButton" type="submit">Enviar</button></div><div id="sendMessage" role="status" aria-live="polite" class="small"></div></form>
 </section>
 <section id="profileView" class="profilebox" hidden><button id="backProfile" type="button" class="navbtn">← Voltar à conversa</button><div class="panel" style="margin-top:16px"><h2>Meu cadastro</h2><p id="profileEmail" class="small"></p><form id="profileForm" class="stack"><label class="field">Nome completo<input id="fullName" autocomplete="name" maxlength="120" required></label><div class="formgrid"><label class="field">DDI<input id="ddi" type="tel" value="+55" required></label><label class="field">DDD<input id="ddd" inputmode="numeric" required placeholder="62"></label><label class="field">WhatsApp<input id="number" type="tel" inputmode="tel" required></label></div><label class="field">Data de nascimento<input id="birthDate" type="date" required></label><label class="checkbox"><input id="birthdayOptIn" type="checkbox">Quero receber felicitações de aniversário quando o recurso estiver disponível.</label><button class="choice" type="submit">Salvar meus dados</button><p id="profileStatus" class="small" role="status" aria-live="polite"></p></form></div></section>
-<section id="adminView" hidden><div class="actions" style="margin-bottom:16px"><button id="backAdmin" type="button" class="navbtn">← Minha conversa</button></div><h1 style="font-size:30px">Caixa de atendimento</h1><p>Mensagens do atendimento geral. Somente contas autorizadas conseguem responder.</p><div class="split"><div id="adminList" class="listbox"><p class="small">Carregando conversas…</p></div><div class="chat" style="min-height:520px"><div class="chathead"><div><h2 id="adminTitle" style="margin:0">Escolha uma conversa</h2><p id="adminIdentity" class="small" style="margin:5px 0 0"></p></div></div><div id="adminMessages" class="messages"><div class="empty">Selecione uma conversa para visualizar e responder.</div></div><form id="replyForm" class="composer"><label for="replyText">Sua resposta</label><div class="sendline"><textarea id="replyText" maxlength="1500" rows="2" placeholder="Responder ao visitante…" required disabled></textarea><button id="replyButton" type="submit" disabled>Responder</button></div><div id="replyStatus" role="status" aria-live="polite" class="small"></div></form></div></div></section>
+<section id="adminView" hidden><div class="actions" style="margin-bottom:16px"><button id="backAdmin" type="button" class="navbtn">← Minha conversa</button></div><h1 style="font-size:30px">Caixa de atendimento</h1><p>Mensagens recebidas pelos canais do Grupo Eduarda Bispo. Somente contas autorizadas podem visualizar e responder.</p><div class="admin-filter"><label for="adminChannelFilter">Filtrar por área</label><select id="adminChannelFilter"><option value="">Todas as áreas</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option><option value="institucional">Atendimento geral — histórico anterior</option></select></div><div class="split"><div id="adminList" class="listbox"><p class="small">Carregando conversas…</p></div><div class="chat" style="min-height:520px"><div class="chathead"><div><h2 id="adminTitle" style="margin:0">Escolha uma conversa</h2><p id="adminIdentity" class="small" style="margin:5px 0 0"></p></div></div><div id="adminMessages" class="messages"><div class="empty">Selecione uma conversa para visualizar e responder.</div></div><form id="replyForm" class="composer"><label for="replyText">Sua resposta</label><div class="sendline"><textarea id="replyText" maxlength="1500" rows="2" placeholder="Responder ao visitante…" required disabled></textarea><button id="replyButton" type="submit" disabled>Responder</button></div><div id="replyStatus" role="status" aria-live="polite" class="small"></div></form></div></div></section>
 </main>
+<aside class="articles-footer" aria-labelledby="articlesTitle"><h2 id="articlesTitle">Leituras recentes do Blog GEB</h2><p id="articlesHelp">Artigos da data mais recente publicada, conforme a área escolhida.</p><ul id="articlesList" class="article-links"><li>Consultando publicações…</li></ul><a id="articlesMore" class="more" href="https://blog.grupoeduardabispo.com.br/" target="_blank" rel="noopener noreferrer">Conhecer o Blog GEB</a></aside>
 <footer class="footer"><span>ChatGEB · GEB Conecta</span><span>Acessibilidade e privacidade no atendimento</span></footer>
 </div>
 <script>
 (function(){
 'use strict';
-const state={csrf:'',account:null,isAdmin:false,clientId:'',googleNonce:'',view:'welcomeView',selectedThread:'',lastMessages:'',lastAdminMessages:'',ready:false,guest:null,guestPromptDismissed:false,guestCode:'',vapidPublicKey:'',notificationsEnabled:false,pushSubscribed:false,chatSeen:null,adminSeen:null};
+const CHANNELS={saude:'GEB Saúde',educacao:'GEB Educação',empresarial:'GEB Empresarial',inclusao:'GEB Inclusão',tecnologia:'GEB Tecnologia',eduarda:'Eduarda Bispo',institucional:'Atendimento geral (histórico anterior)'};
+const BLOG_CAT={saude:'Saúde',educacao:'Educação',empresarial:'Empresarial',inclusao:'Inclusão',tecnologia:'Tecnologia',eduarda:'Desenvolvimento'};
+const sourceParam=new URLSearchParams(location.search).get('canal')||'';
+const initialChannel=Object.hasOwn(CHANNELS,sourceParam)&&sourceParam!=='institucional'?sourceParam:'';
+const state={csrf:'',account:null,isAdmin:false,clientId:'',googleNonce:'',view:'welcomeView',selectedThread:'',lastMessages:'',lastAdminMessages:'',ready:false,guest:null,guestPromptDismissed:false,guestCode:'',vapidPublicKey:'',notificationsEnabled:false,pushSubscribed:false,chatSeen:null,adminSeen:null,channel:initialChannel,adminFilter:'',selectedContactName:'',blogArticles:null};
 const $=id=>document.getElementById(id);
 function notice(id,msg,err){const x=$(id);x.textContent=msg||'';x.className=err?'error':'small';}
 function view(id){['welcomeView','chatView','profileView','adminView'].forEach(v=>$(v).hidden=v!==id);state.view=id;}
@@ -124,7 +154,16 @@ async function api(action,data={}){
  return result;
 }
 function signed(){return !!state.account;}
-function setAccount(account,isAdmin){state.account=account||null;state.isAdmin=!!isAdmin;$('showProfile').hidden=!signed();$('editGuest').hidden=signed();$('logout').hidden=!signed();$('showAdmin').hidden=!state.isAdmin;$('chatTitle').textContent=signed()?'Minha conversa':'Conversa como visitante';$('chatSubtitle').textContent=signed()?'Conectado: '+state.account.email:'Você está como '+(state.guest&&state.guest.name?state.guest.name:'Anônimo')+' · Atendimento geral';$('guestInvite').hidden=true;$('guestPanel').hidden=true;}
+function setAccount(account,isAdmin){
+ state.account=account||null;state.isAdmin=!!isAdmin;
+ $('showProfile').hidden=!signed();$('editGuest').hidden=signed();$('logout').hidden=!signed();$('showAdmin').hidden=!state.isAdmin;
+ $('enterGuest').textContent=signed()?'Acessar minha conversa':'Começar a conversar';
+ $('enterStaff').hidden=!state.isAdmin;
+ $('chatTitle').textContent=signed()?'Minha conversa':'Conversa como visitante';
+ $('chatSubtitle').textContent=signed()?'Conectado: '+state.account.email:
+  'Você está como '+(state.guest&&state.guest.name?state.guest.name:'Anônimo');
+ $('guestInvite').hidden=true;$('guestPanel').hidden=true;
+}
 function renderMessages(target,messages,mineSender){
  const el=$(target);const signature=JSON.stringify(messages);
  if(target==='messages'&&signature===state.lastMessages)return;
@@ -132,7 +171,10 @@ function renderMessages(target,messages,mineSender){
  if(target==='messages')state.lastMessages=signature;else state.lastAdminMessages=signature;
  el.replaceChildren();
  if(!messages.length){const info=document.createElement('div');info.className='empty';info.textContent='Ainda não há mensagens. Escreva abaixo para começar.';el.append(info);return;}
- for(const m of messages){const b=document.createElement('div');b.className='bubble'+(m.sender===mineSender?' mine':'')+(m.sender==='system'?' system':'');const by=document.createElement('span');by.className='by';by.textContent=m.sender==='operator'?'Equipe GEB':m.sender==='visitor'?'Pessoa em atendimento':'Aviso';const t=document.createElement('span');t.textContent=m.body;b.append(by,t);el.append(b);}
+ for(const m of messages){const b=document.createElement('div');b.className='bubble'+(m.sender===mineSender?' mine':'')+(m.sender==='system'?' system':'');const by=document.createElement('span');by.className='by';
+ const person=target==='adminMessages'?(state.selectedContactName||'Anônimo'):
+   state.account?(state.account.fullName||state.account.email||'Você'):(state.guest&&state.guest.name?state.guest.name:'Anônimo');
+ by.textContent=m.sender==='operator'?'Equipe GEB':m.sender==='visitor'?person:'Aviso';const t=document.createElement('span');t.textContent=m.body;b.append(by,t);el.append(b);}
  el.scrollTop=el.scrollHeight;
 }
 
@@ -170,6 +212,13 @@ function setAlertButton(){
 function toastNewMessage(text){
  $('notificationBannerText').textContent=text;
  $('notificationBanner').hidden=false;
+ $('notificationBanner').classList.remove('alert-flash');
+ void $('notificationBanner').offsetWidth;
+ $('notificationBanner').classList.add('alert-flash');
+ if(state.isAdmin && state.view!=='adminView'){
+  $('adminUnread').hidden=false;
+  $('showAdmin').classList.add('has-unread');
+ }
  document.title='● Nova mensagem | ChatGEB';
  playAlertSound();
  if(state.notificationsEnabled && document.hidden && !state.pushSubscribed &&
@@ -180,7 +229,7 @@ function toastNewMessage(text){
  }
 }
 $('dismissNotification').addEventListener('click',()=>{
- $('notificationBanner').hidden=true;document.title='ChatGEB | Atendimento GEB';
+ $('notificationBanner').hidden=true;$('notificationBanner').classList.remove('alert-flash');document.title='ChatGEB | Atendimento GEB';
 });
 function publicKeyBytes(s){
  const x=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));
@@ -271,7 +320,10 @@ async function restoreNotifications(){
 }
 
 async function loadChat(){
- const res=await api('chat_history');
+ if(!state.channel)return;
+ const requested=state.channel;
+ const res=await api('chat_history',{channel:requested});
+ if(requested!==state.channel||res.channel!==requested)return;
  const incoming=new Set(res.messages.filter(m=>m.sender==='operator').map(m=>m.id));
  if(state.chatSeen!==null){
    const fresh=[...incoming].filter(id=>!state.chatSeen.has(id));
@@ -281,9 +333,9 @@ async function loadChat(){
  renderMessages('messages',res.messages,'visitor');
 }
 async function loadGuestProfile(){
- const r=await api('guest_profile');state.guest=r.profile||{};state.guestCode=r.visitorCode||'';
+ const r=await api('guest_profile',{channel:state.channel});state.guest=r.profile||{};state.guestCode=r.visitorCode||'';
  $('guestName').value=state.guest.name||'';$('guestEmail').value=state.guest.email||'';$('guestPhone').value=state.guest.phone||'';
- $('chatSubtitle').textContent='Você está como '+(state.guest.name||'Anônimo')+' · Atendimento geral';
+ $('chatSubtitle').textContent='Você está como '+(state.guest.name||'Anônimo')+' · '+CHANNELS[state.channel];
  const filled=!!(state.guest.name||state.guest.email||state.guest.phone);
  $('guestInvite').hidden=filled||state.guestPromptDismissed;
  $('guestPanel').hidden=true;
@@ -294,22 +346,114 @@ $('openGuestForm').addEventListener('click',openGuestPanel);
 $('ignoreGuestForm').addEventListener('click',()=>{state.guestPromptDismissed=true;$('guestInvite').hidden=true;});
 $('cancelGuest').addEventListener('click',()=>{$('guestPanel').hidden=true;});
 $('clearGuest').addEventListener('click',async()=>{
- try{const r=await api('guest_profile_save',{name:'',email:'',phone:''});state.guest=r.profile;state.guestPromptDismissed=true;$('guestName').value='';$('guestEmail').value='';$('guestPhone').value='';$('chatSubtitle').textContent='Você está como Anônimo · Atendimento geral';notice('guestMessage','Dados de identificação apagados. Sua conversa continua disponível.');}catch(e){notice('guestMessage',e.message,true);}
+ try{const r=await api('guest_profile_save',{channel:state.channel,name:'',email:'',phone:''});state.guest=r.profile;state.guestPromptDismissed=true;$('guestName').value='';$('guestEmail').value='';$('guestPhone').value='';$('chatSubtitle').textContent='Você está como Anônimo · Atendimento geral';notice('guestMessage','Dados de identificação apagados. Sua conversa continua disponível.');}catch(e){notice('guestMessage',e.message,true);}
 });
 $('guestForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const button=event.submitter; if(button)button.disabled=true;
  try{
-  const r=await api('guest_profile_save',{name:$('guestName').value.trim(),email:$('guestEmail').value.trim(),phone:$('guestPhone').value.trim()});
+  const r=await api('guest_profile_save',{channel:state.channel,name:$('guestName').value.trim(),email:$('guestEmail').value.trim(),phone:$('guestPhone').value.trim()});
   state.guest=r.profile;state.guestPromptDismissed=true;
-  $('chatSubtitle').textContent='Você está como '+(state.guest.name||'Anônimo')+' · Atendimento geral';
-  $('guestPanel').hidden=true;notice('sendMessage','Informações salvas apenas para esta conversa. Você pode alterar ou apagar quando quiser.');
+  $('chatSubtitle').textContent='Você está como '+(state.guest.name||'Anônimo')+' · '+CHANNELS[state.channel];
+  $('guestPanel').hidden=true;state.lastMessages='';await loadChat();notice('sendMessage','Informações salvas apenas para esta conversa. Você pode alterar ou apagar quando quiser.');
  }catch(e){notice('guestMessage',e.message,true);}finally{if(button)button.disabled=false;}
 });
-async function enterChat(guest){if(guest){location.hash='guest';}else{location.hash='conversa';}view('chatView');setAccount(state.account,state.isAdmin);notice('sendMessage','');try{if(!state.csrf){const s=await api('status');state.csrf=s.csrf;}await loadChat();if(guest&&!signed())await loadGuestProfile();}catch(e){notice('sendMessage',e.message,true);} $('chatText').focus({preventScroll:true});}
-$('enterGuest').addEventListener('click',()=>enterChat(true));
+
+
+/* Artigos do catálogo público do Blog GEB — preserva data e URL do artigo original. */
+function normCat(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function postDate(a){
+ const iso=String(a.dataPublicacaoISO||'');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso;
+ const d=String(a.dataPublicacao||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ return d?d[3]+'-'+d[2].padStart(2,'0')+'-'+d[1].padStart(2,'0'):'0000-00-00';
+}
+function renderArticles(){
+ const list=$('articlesList');list.replaceChildren();
+ const category=BLOG_CAT[state.channel]||'';
+ const name=category?(CHANNELS[state.channel]||'GEB'):'Grupo Eduarda Bispo';
+ $('articlesTitle').textContent=category?'Leituras recentes · '+name:'Leituras recentes do Blog GEB';
+ const more=new URL('https://blog.grupoeduardabispo.com.br/');
+ if(category)more.searchParams.set('categoria',category);
+ $('articlesMore').href=more.href;
+ $('articlesMore').textContent=category?'Ver mais artigos desta área':'Conhecer o Blog GEB';
+ const all=state.blogArticles;
+ if(!Array.isArray(all)){
+  const li=document.createElement('li');li.textContent='Consulte os artigos mais recentes no Blog GEB.';list.append(li);
+  $('articlesHelp').textContent='Conteúdos da editoria relacionados ao atendimento.';
+  return;
+ }
+ const matches=all.filter(a=>{
+  if(!a||a.status!=='Publicado'||!a.titulo)return false;
+  if(!category)return true;
+  const cats=Array.isArray(a.categorias)?a.categorias:[a.categoria];
+  return cats.some(c=>normCat(c)===normCat(category));
+ }).sort((a,b)=>postDate(b).localeCompare(postDate(a)));
+ const lastDate=matches.length?postDate(matches[0]):'';
+ const posts=matches.filter(a=>postDate(a)===lastDate).slice(0,4);
+ if(!posts.length){
+  const li=document.createElement('li');li.textContent='Artigos desta área disponíveis no Blog GEB.';list.append(li);
+  $('articlesHelp').textContent='Acesse o catálogo completo de publicações.';
+  return;
+ }
+ const [year,month,day]=lastDate.split('-');
+ $('articlesHelp').textContent='Publicações de '+day+'/'+month+'/'+year+' · Fonte: Blog GEB.';
+ for(const a of posts){
+  const slug=String(a.slug||'').trim();
+  const articleUrl=a.canonicalUrl||('https://blog.grupoeduardabispo.com.br/artigo/'+encodeURIComponent(slug)+'/');
+  let url;
+  try{url=new URL(articleUrl);}catch(_){continue;}
+  if(url.hostname!=='blog.grupoeduardabispo.com.br'||url.protocol!=='https:')continue;
+  const li=document.createElement('li'),link=document.createElement('a');
+  link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=String(a.titulo);
+  li.append(link);list.append(li);
+ }
+}
+function initArticles(){
+ renderArticles();
+ const cached=window.GEB_CATALOGO_INTEGRAL;
+ if(cached && Array.isArray(cached.artigos)){state.blogArticles=cached.artigos;renderArticles();return;}
+ const script=document.createElement('script');script.async=true;
+ script.src='https://blog.grupoeduardabispo.com.br/conteudo/indices/catalogo-integral.js?v='+new Date().toISOString().slice(0,10);
+ script.onload=()=>{
+  const data=window.GEB_CATALOGO_INTEGRAL;
+  if(data&&Array.isArray(data.artigos)){state.blogArticles=data.artigos;renderArticles();}
+ };
+ script.onerror=()=>renderArticles();
+ document.head.append(script);
+}
+
+function selectChannel(channel,source){
+ if(!Object.hasOwn(CHANNELS,channel)||channel==='institucional')channel='';
+ const changed=channel!==state.channel;
+ state.channel=channel;
+ $('welcomeChannel').value=channel;
+ if(channel)$('chatChannel').value=channel;
+ const u=new URL(location.href);
+ if(channel)u.searchParams.set('canal',channel);else u.searchParams.delete('canal');
+ history.replaceState(null,'',u.pathname+u.search+u.hash);
+ if(changed){
+  state.lastMessages='';state.chatSeen=null;state.guest=null;state.guestPromptDismissed=false;
+  state.adminSeen=null;$('notificationBanner').hidden=true;
+  if(state.view==='chatView'&&channel){enterChat(!signed()).catch(()=>{});}
+ }
+ notice('welcomeMessage','',false);
+ renderArticles();
+}
+$('welcomeChannel').addEventListener('change',()=>selectChannel($('welcomeChannel').value,'welcome'));
+$('chatChannel').addEventListener('change',()=>selectChannel($('chatChannel').value,'chat'));
+async function enterChat(guest){
+ if(!state.channel){
+  view('welcomeView');notice('welcomeMessage','Selecione a área do GEB com a qual deseja falar.',true);
+  $('welcomeChannel').focus();return;
+ }
+ if(guest){location.hash='guest';}else{location.hash='conversa';}
+ view('chatView');$('chatChannel').value=state.channel;setAccount(state.account,state.isAdmin);
+ $('chatAlert').textContent='Atendimento de '+CHANNELS[state.channel]+'. Suas mensagens ficam disponíveis à pessoa autorizada a atender este canal. Não compartilhe senhas nem códigos de acesso.';
+ notice('sendMessage','');try{if(!state.csrf){const s=await api('status');state.csrf=s.csrf;}await loadChat();if(guest&&!signed())await loadGuestProfile();}catch(e){notice('sendMessage',e.message,true);} $('chatText').focus({preventScroll:true});}
+$('enterGuest').addEventListener('click',()=>enterChat(!signed()));
 $('leaveChat').addEventListener('click',()=>{view('welcomeView');location.hash='inicio';});
-$('sendForm').addEventListener('submit',async event=>{event.preventDefault();const txt=$('chatText');const msg=txt.value.trim();if(!msg)return;const button=$('sendButton');button.disabled=true;notice('sendMessage','Enviando…');try{const r=await api('chat_send',{message:msg});txt.value='';renderMessages('messages',r.messages,'visitor');notice('sendMessage','Mensagem registrada nesta conversa.');}catch(e){notice('sendMessage',e.message,true)}finally{button.disabled=false;txt.focus();}});
+$('sendForm').addEventListener('submit',async event=>{event.preventDefault();const txt=$('chatText');const msg=txt.value.trim();if(!msg)return;const button=$('sendButton');button.disabled=true;notice('sendMessage','Enviando…');try{const r=await api('chat_send',{channel:state.channel,message:msg});txt.value='';renderMessages('messages',r.messages,'visitor');notice('sendMessage','Mensagem registrada nesta conversa.');}catch(e){notice('sendMessage',e.message,true)}finally{button.disabled=false;txt.focus();}});
 $('logout').addEventListener('click',async()=>{try{if(state.pushSubscribed){try{const reg=await navigator.serviceWorker.getRegistration('./');const sub=reg&&await reg.pushManager.getSubscription();if(sub)await api('push_unsubscribe',{endpoint:sub.endpoint});}catch(_){}}
  await api('logout');const s=await api('status');state.csrf=s.csrf;setAccount(null,false);state.lastMessages='';view('welcomeView');location.hash='inicio';}catch(e){notice('sendMessage',e.message,true)}});
 function initGoogle(clientId){
@@ -323,7 +467,7 @@ function initGoogle(clientId){
   }
   google.accounts.id.initialize({client_id:clientId,nonce:state.googleNonce,callback:async function(result){
    notice('googleMsg','Confirmando sua conta…');
-   try{const res=await api('google_login',{credential:result.credential});state.csrf=res.csrf;setAccount(res.account,res.isAdmin);state.lastMessages='';state.chatSeen=null;state.adminSeen=null;if(state.notificationsEnabled && 'Notification' in window && Notification.permission==='granted')pushSubscribe().catch(()=>{});await enterChat(false);notice('googleMsg','');}catch(e){notice('googleMsg',e.message,true);}
+   try{const res=await api('google_login',{credential:result.credential});state.csrf=res.csrf;setAccount(res.account,res.isAdmin);state.lastMessages='';state.chatSeen=null;state.adminSeen=null;if(state.notificationsEnabled && 'Notification' in window && Notification.permission==='granted')pushSubscribe().catch(()=>{});if(state.isAdmin&&!state.channel){await openStaff()}else{await enterChat(false)}notice('googleMsg','');}catch(e){notice('googleMsg',e.message,true);}
   },auto_select:false,ux_mode:'popup'});
   google.accounts.id.renderButton(container,{theme:'outline',size:'large',text:'signin_with',shape:'rectangular',width:300,locale:'pt-BR'});
   notice('googleMsg','Não é necessário criar uma nova senha.');
@@ -341,17 +485,20 @@ async function loadThreads(){
    if(fresh.length)toastNewMessage(fresh.length===1?'Nova mensagem na caixa de atendimento.':fresh.length+' conversas com novas mensagens.');
  }
  state.adminSeen=current;
- if(!data.threads.length){const p=document.createElement('p');p.textContent='Nenhuma conversa recebida ainda.';list.append(p);return;}
- for(const t of data.threads){
+ const visible=data.threads.filter(t=>!state.adminFilter||t.channel===state.adminFilter);
+ if(!visible.length){const p=document.createElement('p');p.textContent='Nenhuma conversa recebida ainda.';list.append(p);return;}
+ for(const t of visible){
   const btn=document.createElement('button');btn.type='button';btn.className='threadbtn'+(t.id===state.selectedThread?' active':'');
-  const title=document.createElement('strong');title.textContent=t.name||'Visitante';
+  const title=document.createElement('strong');title.textContent=(CHANNELS[t.channel]||'Atendimento geral')+' · '+(t.name||'Anônimo');
   const details=document.createElement('span');
   const contact=[t.contactName?('Nome informado: '+t.contactName):'',t.email?('E-mail: '+t.email):'',t.phone?('Telefone: '+t.phone):'',t.device||'Não identificado'].filter(Boolean);
   details.textContent=contact.join(' · ')+(t.identityVerified?'':' · Contatos não verificados');
   const preview=document.createElement('span');preview.textContent=t.preview||'Conversa iniciada';
   btn.append(title,details,document.createElement('br'),preview);
   btn.addEventListener('click',()=>{
-   state.selectedThread=t.id;$('adminTitle').textContent=t.name||'Visitante';
+   state.selectedThread=t.id;
+   state.selectedContactName=t.contactName||(t.identityVerified?(t.name||'Usuário'):'Anônimo');
+   $('adminTitle').textContent=(CHANNELS[t.channel]||'Atendimento geral')+' · '+(t.name||'Anônimo');
    $('adminIdentity').textContent=contact.join(' · ')+(t.identityVerified?'':' · Informações declaradas, sem verificação');
    $('replyText').disabled=false;$('replyButton').disabled=false;state.lastAdminMessages='';
    loadAdminMessages().catch(e=>notice('replyStatus',e.message,true));loadThreads().catch(()=>{});
@@ -360,7 +507,21 @@ async function loadThreads(){
  }
 }
 async function loadAdminMessages(){if(!state.selectedThread)return;const r=await api('admin_history',{thread:state.selectedThread});renderMessages('adminMessages',r.messages,'operator');}
-$('showAdmin').addEventListener('click',async()=>{if(!state.isAdmin)return;view('adminView');location.hash='equipe';try{await loadThreads();}catch(e){$('adminList').textContent=e.message;}});
+async function openStaff(){
+ if(!state.isAdmin)return;
+ $('adminUnread').hidden=true;$('showAdmin').classList.remove('has-unread');
+ view('adminView');location.hash='equipe';
+ try{await loadThreads();}catch(e){$('adminList').textContent=e.message;}
+}
+$('showAdmin').addEventListener('click',openStaff);
+$('enterStaff').addEventListener('click',openStaff);
+$('adminChannelFilter').addEventListener('change',()=>{
+ state.adminFilter=$('adminChannelFilter').value;
+ state.selectedThread='';state.selectedContactName='';state.lastAdminMessages='';
+ $('adminTitle').textContent='Escolha uma conversa';$('adminIdentity').textContent='';
+ $('replyText').disabled=true;$('replyButton').disabled=true;
+ $('adminMessages').replaceChildren();loadThreads().catch(e=>notice('replyStatus',e.message,true));
+});
 $('backAdmin').addEventListener('click',()=>enterChat(false));
 $('replyForm').addEventListener('submit',async event=>{event.preventDefault();if(!state.selectedThread)return;const msg=$('replyText').value.trim();if(!msg)return;$('replyButton').disabled=true;try{const r=await api('admin_reply',{thread:state.selectedThread,message:msg});$('replyText').value='';renderMessages('adminMessages',r.messages,'operator');notice('replyStatus','Resposta enviada.');await loadThreads();}catch(e){notice('replyStatus',e.message,true)}finally{$('replyButton').disabled=false;}});
 setInterval(()=>{
@@ -369,7 +530,13 @@ setInterval(()=>{
  if(state.isAdmin)loadThreads().catch(()=>{});
  if(state.view==='adminView')loadAdminMessages().catch(()=>{});
 },9000);
-(async()=>{try{const s=await api('status');state.csrf=s.csrf;state.googleNonce=s.googleNonce||'';state.ready=true;state.vapidPublicKey=s.vapidPublicKey||'';setAccount(s.account,s.isAdmin);initGoogle(s.googleClientId||'');await restoreNotifications();if(s.account){await enterChat(false);}else if(location.hash==='#guest'){await enterChat(true);}else view('welcomeView');}catch(e){view('welcomeView');notice('welcomeMessage','O serviço está indisponível. Você pode tentar novamente mais tarde: '+e.message,true);notice('googleMsg','O servidor ainda precisa ser configurado.',true);}})();
+(async()=>{try{const s=await api('status');state.csrf=s.csrf;state.googleNonce=s.googleNonce||'';state.ready=true;state.vapidPublicKey=s.vapidPublicKey||'';setAccount(s.account,s.isAdmin);initGoogle(s.googleClientId||'');await restoreNotifications();$('welcomeChannel').value=state.channel;
+ if(state.channel)$('chatChannel').value=state.channel;
+ initArticles();
+ if(s.account&&state.isAdmin&&(location.hash==='#equipe'||!state.channel)){await openStaff();}
+ else if(s.account&&state.channel){await enterChat(false);}
+ else if(location.hash==='#guest'&&state.channel){await enterChat(true);}
+ else view('welcomeView');}catch(e){view('welcomeView');notice('welcomeMessage','O serviço está indisponível. Você pode tentar novamente mais tarde: '+e.message,true);notice('googleMsg','O servidor ainda precisa ser configurado.',true);}})();
 })();
 </script>
 <script src="https://accounts.google.com/gsi/client?hl=pt-BR" async defer></script>

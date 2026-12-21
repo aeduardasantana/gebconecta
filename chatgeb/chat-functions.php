@@ -184,6 +184,24 @@ function chat_owner(PDO $db): array {
     if (empty($_SESSION['guest_chat_id'])) $_SESSION['guest_chat_id']=bin2hex(random_bytes(24));
     return ['guest',(string)$_SESSION['guest_chat_id']];
 }
+function chat_channels(): array {
+    return [
+      'saude'=>'GEB Saúde',
+      'educacao'=>'GEB Educação',
+      'empresarial'=>'GEB Empresarial',
+      'inclusao'=>'GEB Inclusão',
+      'tecnologia'=>'GEB Tecnologia',
+      'eduarda'=>'Eduarda Bispo',
+      'institucional'=>'Atendimento geral (histórico anterior)'
+    ];
+}
+function chat_channel($raw, bool $allowLegacy=true): string {
+    $ch=trim((string)$raw);
+    if (!array_key_exists($ch,chat_channels()) || (!$allowLegacy && $ch==='institucional')) {
+        fail('Escolha uma área do GEB para continuar.',422);
+    }
+    return $ch;
+}
 function chat_device_type(): string {
     // Tipo aproximado de aparelho, obtido pelo navegador; não serve para autenticação.
     $ua=(string)($_SERVER['HTTP_USER_AGENT']??'');
@@ -200,9 +218,9 @@ function chat_guest_data(PDO $db,string $thread): array {
       'phone'=>(string)$r['guest_phone'],'device'=>(string)$r['device_type']
     ];
 }
-function chat_guest_profile(PDO $db): never {
+function chat_guest_profile(PDO $db,array $input): never {
     if (session_user($db)) fail('Identificação disponível somente para visitantes.',403);
-    $thread=chat_thread($db,true);
+    $thread=chat_thread($db,true,chat_channel($input['channel']??''));
     $db->prepare('UPDATE chat_threads SET device_type=? WHERE id=? AND owner_type="guest"')
        ->execute([chat_device_type(),$thread]);
     response(['ok'=>true,'visitorCode'=>strtoupper(substr($thread,0,6)),
@@ -222,23 +240,23 @@ function chat_guest_profile_save(PDO $db,array $input): never {
         strlen(preg_replace('/\\D/','',$phone))<8 ||
         strlen(preg_replace('/\\D/','',$phone))>15))
         fail('Confira o telefone, incluindo DDD e DDI quando necessário.');
-    $thread=chat_thread($db,true);
+    $thread=chat_thread($db,true,chat_channel($input['channel']??''));
     $db->prepare('UPDATE chat_threads SET guest_name=?,guest_email=?,guest_phone=?,device_type=? WHERE id=? AND owner_type="guest"')
        ->execute([$name,$email,$phone,chat_device_type(),$thread]);
     response(['ok'=>true,'visitorCode'=>strtoupper(substr($thread,0,6)),
       'profile'=>chat_guest_data($db,$thread)]);
 }
-function chat_thread(PDO $db, bool $create): ?string {
+function chat_thread(PDO $db, bool $create, string $channel): ?string {
     [$type,$key]=chat_owner($db);
-    $q=$db->prepare('SELECT id FROM chat_threads WHERE owner_type=? AND owner_key=? AND channel="institucional"');
-    $q->execute([$type,$key]);
+    $q=$db->prepare('SELECT id FROM chat_threads WHERE owner_type=? AND owner_key=? AND channel=?');
+    $q->execute([$type,$key,$channel]);
     $id=$q->fetchColumn();
     if ($id) return (string)$id;
     if (!$create) return null;
     $id=bin2hex(random_bytes(16));
-    $db->prepare('INSERT OR IGNORE INTO chat_threads(id,owner_type,owner_key,channel,created_at,updated_at) VALUES(?,?,?,"institucional",?,?)')
-       ->execute([$id,$type,$key,time(),time()]);
-    $q->execute([$type,$key]);
+    $db->prepare('INSERT OR IGNORE INTO chat_threads(id,owner_type,owner_key,channel,created_at,updated_at) VALUES(?,?,?,?,?,?)')
+       ->execute([$id,$type,$key,$channel,time(),time()]);
+    $q->execute([$type,$key,$channel]);
     return (string)$q->fetchColumn();
 }
 function chat_messages(PDO $db, string $thread): array {
@@ -246,18 +264,20 @@ function chat_messages(PDO $db, string $thread): array {
     $q->execute([$thread]);
     return array_map(static fn($x)=>['id'=>$x['id'],'sender'=>$x['sender'],'body'=>$x['body'],'time'=>(int)$x['created_at']],$q->fetchAll());
 }
-function chat_history(PDO $db): never {
-    $thread=chat_thread($db,false);
-    response(['ok'=>true,'messages'=>$thread?chat_messages($db,$thread):[],'authenticated'=>!!session_user($db)]);
+function chat_history(PDO $db,array $input): never {
+    $channel=chat_channel($input['channel']??'');
+    $thread=chat_thread($db,false,$channel);
+    response(['ok'=>true,'channel'=>$channel,'messages'=>$thread?chat_messages($db,$thread):[],'authenticated'=>!!session_user($db)]);
 }
 function chat_send(PDO $db, string $key, array $input, string $privateDir): never {
+    $channel=chat_channel($input['channel']??'');
     $body=trim((string)($input['message']??''));
     $length=chat_length($body);
     if ($length<1 || $length>1500 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u',$body))
         fail('Escreva uma mensagem com até 1.500 caracteres.');
     [$type,$owner]=chat_owner($db);
     $now=time();
-    $hash=hash_hmac('sha256',$type.':'.$owner,$key);
+    $hash=hash_hmac('sha256',$type.':'.$owner.':'.$channel,$key);
     $ipHash=hash_hmac('sha256',(string)($_SERVER['REMOTE_ADDR']??'unknown'),$key);
     $db->exec('BEGIN IMMEDIATE TRANSACTION');
     try {
@@ -270,7 +290,7 @@ function chat_send(PDO $db, string $key, array $input, string $privateDir): neve
         $q=$db->prepare('SELECT count(*) FROM chat_limits WHERE ip_hash=? AND created_at>?');
         $q->execute([$ipHash,$now-86400]);
         if ((int)$q->fetchColumn()>=250) { $db->rollBack(); fail('Limite diário de mensagens neste acesso alcançado.',429); }
-        $thread=chat_thread($db,true);
+        $thread=chat_thread($db,true,$channel);
         $db->prepare('INSERT INTO chat_limits(owner_hash,ip_hash,created_at) VALUES(?,?,?)')->execute([$hash,$ipHash,$now]);
         $db->prepare('INSERT INTO chat_messages(id,thread_id,sender,body,created_at) VALUES(?, ?,"visitor",?,?)')
           ->execute([bin2hex(random_bytes(16)),$thread,$body,$now]);
@@ -286,8 +306,10 @@ function chat_send(PDO $db, string $key, array $input, string $privateDir): neve
 function chat_require_admin(PDO $db): void {
     if (!chat_is_admin(session_user($db))) fail('Acesso restrito à equipe autorizada.',403);
 }
-function chat_admin_threads(PDO $db): never {
+function chat_admin_threads(PDO $db,array $input): never {
     chat_require_admin($db);
+    $selected=trim((string)($input['channel']??''));
+    if($selected!=='')chat_channel($selected);
     $rows=$db->query('SELECT t.id,t.owner_type,t.channel,t.updated_at,
         t.guest_name,t.guest_email,t.guest_phone,t.device_type,
         (SELECT m.body FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_message,
@@ -298,6 +320,7 @@ function chat_admin_threads(PDO $db): never {
         WHERE EXISTS(SELECT 1 FROM chat_messages m2 WHERE m2.thread_id=t.id)
            OR t.guest_name<>"" OR t.guest_email<>"" OR t.guest_phone<>""
         ORDER BY t.updated_at DESC LIMIT 80')->fetchAll();
+    $rows=$selected===''?$rows:array_values(array_filter($rows,static fn($r)=>$r['channel']===$selected));
     response(['ok'=>true,'threads'=>array_map(static function($x) {
       $guest=$x['owner_type']==='guest';
       $code=strtoupper(substr((string)$x['id'],0,6));
