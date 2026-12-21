@@ -71,6 +71,7 @@ jobs:
           cp chatgeb/manifest.webmanifest dist/chatgeb/manifest.webmanifest
           cp chatgeb/icon.svg dist/chatgeb/icon.svg
           cp chatgeb/icon-digital.svg dist/chatgeb/icon-digital.svg
+          cp chatgeb/icon-geb.svg dist/chatgeb/icon-geb.svg
           cp chatgeb/mail-config.php dist/chatgeb/mail-config.php
           test -s dist/index.html
           test -s dist/agenzap/index.html
@@ -78,6 +79,7 @@ jobs:
           test -s dist/chatgeb/index.html
           test -s dist/chatgeb/equipe/index.html
           test -s dist/chatgeb/icon-digital.svg
+          test -s dist/chatgeb/icon-geb.svg
           test -s dist/chatgeb/api.php
           test -s dist/chatgeb/chat-functions.php
           test -s dist/chatgeb/meet.php

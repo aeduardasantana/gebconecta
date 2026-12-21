@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#20252b">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="./icon-digital.svg">
+<link rel="icon" type="image/svg+xml" href="./icon-geb.svg">
 <meta name="description" content="ChatGEB: atendimento geral acessível, com conversa como visitante ou entrada por conta Google.">
 <title>ChatGEB | Atendimento GEB</title>
 <style>
@@ -128,6 +128,51 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 @media(min-width:760px){.welcome{grid-template-columns:1.06fr .94fr}.welcome .panel{max-width:440px;justify-self:end;width:100%}}
 @media(max-width:760px){.topbar{padding:12px 16px}.top-note{display:none}main{padding:16px}.welcome{min-height:auto}.chat{min-height:calc(100vh - 160px)}.messages{max-height:62vh}.split{grid-template-columns:1fr}.listbox{max-height:240px}.footer{padding:14px 16px}}
 @media(max-width:450px){.formgrid{grid-template-columns:1fr 1fr}.formgrid .field:last-child{grid-column:1/-1}.sendline button{padding:10px 13px}}
+
+/* Entrada com foco na escolha da área e no acesso, inclusive em telas pequenas. */
+.welcome-intro{font-size:16px;line-height:1.5;margin:9px 0 0;color:#404347}
+#chooseArea{max-width:none;margin:16px 0 0;padding:16px 18px;border:2px solid #c89739;background:#fff9e9;box-shadow:0 7px 24px #c8973915}
+#chooseArea label{font-size:14px;color:#242830}
+#chooseArea select{border:2px solid #c89739;font-size:16px;font-weight:750;min-height:52px;border-radius:9px}
+#chooseArea select:focus-visible{outline-color:#20252b}
+#chooseArea .small{font-size:12px}
+.access-panel{width:100%}
+.access-panel h2{font-size:21px;margin-bottom:14px}
+.access-options{gap:11px}
+.access-options .choice{min-height:52px}
+.access-separator{display:flex;align-items:center;gap:14px;font-size:12px;color:#76736c;text-align:center}
+.access-separator::before,.access-separator::after{content:'';height:1px;background:#e1d8cc;flex:1}
+.google-intro{font-size:14px;color:#41464b;line-height:1.48;margin:0;text-align:center}
+@media(max-width:760px){
+ main{padding:12px 14px}
+ .welcome{display:flex;flex-direction:column;min-height:0;align-items:stretch;gap:12px}
+ .welcome>div:first-child{width:100%}
+ .welcome .eyebrow{font-size:10px;letter-spacing:.075em}
+ .welcome h1{font-size:clamp(25px,7vw,32px);line-height:1.1;margin:4px 0 7px;letter-spacing:-.03em}
+ .welcome-intro{font-size:14px;line-height:1.4;margin:0}
+ #chooseArea{margin:10px 0 0;padding:10px 12px;border-radius:11px;box-shadow:none}
+ #chooseArea label{font-size:13px}
+ #chooseArea select{min-height:48px;padding:8px 10px;font-size:15px}
+ #chooseArea .small{font-size:11px;line-height:1.25}
+ .access-panel{padding:13px 14px;border-radius:13px;box-shadow:none}
+ .access-panel h2{font-size:18px;margin:0 0 10px}
+ .access-options{gap:7px}
+ .access-options .choice{min-height:46px;border-radius:9px;padding:10px 14px;font-size:14px}
+ .google-intro{font-size:13px;line-height:1.35}
+ #googleButton{min-height:42px}
+ #googleMsg{font-size:11px;line-height:1.25}
+ .access-panel #welcomeMessage:empty{display:none}
+}
+@media(max-width:460px){
+ .topbar{padding:9px 12px;gap:7px}
+ .topbar .brand{font-size:16px}
+ .topbar .brand-mark{width:32px;height:32px;font-size:11px}
+ .notification-actions{gap:6px}
+ .notification-actions button{min-height:36px;font-size:12px;padding:5px 8px}
+ .welcome{gap:10px}
+ #chooseArea{border-width:2px}
+ .articles-footer{padding:12px 14px}
+}
 </style>
 </head>
 <body>
@@ -138,9 +183,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 <p id="notificationHelp" class="small" role="status" aria-live="polite" style="max-width:1100px;margin:0 auto;padding:0 18px"></p>
 <main id="main">
 <section id="welcomeView" class="welcome">
-  <div><span class="eyebrow">Atendimento do Grupo Eduarda Bispo</span><h1>Como podemos ajudar?</h1><p>Escolha com qual área deseja conversar. O atendimento começa sem cadastro; se preferir, você também pode entrar com Google.</p><p class="small">O mesmo ChatGEB atende diferentes áreas, com conversas separadas para cada uma.</p>
-<div class="channel-field channel-choice"><label for="welcomeChannel">Quero falar com</label><select id="welcomeChannel" required aria-describedby="welcomeChannelHelp"><option value="">Selecione uma área do GEB</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><span id="welcomeChannelHelp" class="small">A escolha identifica o atendimento e pode ser alterada depois.</span></div></div>
-  <div class="panel"><h2>Atendimento ao cliente</h2><div class="cards"><button id="enterGuest" class="choice" type="button">Conversar sem cadastro</button><button id="enterStaff" class="choice alt" type="button" hidden>Abrir minha caixa de atendimento</button><p class="hint">Você pode começar agora. O acesso de visitante é temporário.</p><div role="separator" class="small" style="text-align:center">ou</div><div class="channel-choice"><strong>Prefere entrar com Google?</strong><p class="hint" style="margin-top:6px">Esta opção também é para clientes. Entre com sua conta Google para acessar seu histórico de conversas.</p></div><div id="googleButton" aria-label="Entrar com Google"></div><p id="googleMsg" class="small" role="status" aria-live="polite">Preparando acesso Google…</p></div><p id="welcomeMessage" class="error" role="alert"></p></div>
+  <div><span class="eyebrow">Atendimento do Grupo Eduarda Bispo</span><h1>Como podemos ajudar?</h1><p class="welcome-intro">Selecione a área desejada para iniciar seu atendimento.</p>
+<div class="channel-field channel-choice" id="chooseArea"><label for="welcomeChannel">Área de atendimento</label><select id="welcomeChannel" required aria-describedby="welcomeChannelHelp"><option value="">Selecione uma área do GEB</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><span id="welcomeChannelHelp" class="small">Você pode mudar a área depois.</span></div></div>
+  <div class="panel access-panel"><h2>Como deseja acessar?</h2><div class="cards access-options"><button id="enterGuest" class="choice" type="button">Conversar sem cadastro</button><button id="enterStaff" class="choice alt" type="button" hidden>Abrir minha caixa de atendimento</button><div class="access-separator"><span>ou</span></div><p class="google-intro">Entre com sua conta Google para acessar seu histórico de conversas.</p><div id="googleButton" aria-label="Entrar com Google"></div><p id="googleMsg" class="small" role="status" aria-live="polite">Preparando acesso Google…</p></div><p id="welcomeMessage" class="error" role="alert"></p></div>
 </section>
 <section id="chatView" class="chat" hidden aria-label="Conversa ChatGEB">
  <div class="chathead"><div class="area-identity"><h1 id="chatTitle">Conversa</h1><label for="chatChannel">Área de atendimento</label><select id="chatChannel"><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><p id="chatSubtitle">Atendimento do GEB</p></div><div class="actions"><button id="showAdmin" type="button" class="navbtn" hidden>Caixa da equipe <span id="adminUnread" class="flash-dot" hidden aria-label="Nova mensagem"></span></button><button id="editGuest" type="button" class="navbtn" hidden>Meu nome e contato</button><button id="showProfile" type="button" class="navbtn" hidden>Meu cadastro</button><button id="leaveChat" type="button" class="navbtn">Sair</button><button id="logout" type="button" class="navbtn" hidden>Sair da conta</button></div></div>

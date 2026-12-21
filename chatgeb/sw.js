@@ -13,8 +13,8 @@ self.addEventListener('push', event => {
       body: 'Você recebeu uma nova mensagem. Abra o ChatGEB para visualizar.',
       tag:'chatgeb-new-message',
       renotify:true,
-      icon:'./icon-digital.svg',
-      badge:'./icon-digital.svg',
+      icon:'./icon-geb.svg',
+      badge:'./icon-geb.svg',
       data:{url:new URL('./',self.registration.scope).href}
     });
   })());
