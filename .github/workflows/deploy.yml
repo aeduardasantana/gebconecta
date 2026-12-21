@@ -39,9 +39,10 @@ jobs:
           const fs = require('node:fs');
           const html = fs.readFileSync('chatgeb/index.html', 'utf8');
           const adminHtml=fs.readFileSync('chatgeb/equipe/index.html','utf8');
-          const adminScript=adminHtml.match(/<script>([\\s\\S]*?)<\\/script>/);
-          if(!adminScript)throw new Error('Script da administração ausente');
-          new Function(adminScript[1]);
+          const adminBegin=adminHtml.indexOf('<script>');
+          const adminEnd=adminHtml.indexOf('</script>',adminBegin+8);
+          if(adminBegin<0||adminEnd<0)throw new Error('Script da administração ausente');
+          new Function(adminHtml.slice(adminBegin+8,adminEnd));
           const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/);
           if (!inlineScript) throw new Error('Script principal do ChatGEB ausente');
           new Function(inlineScript[1]);
