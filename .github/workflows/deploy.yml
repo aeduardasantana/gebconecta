@@ -28,6 +28,22 @@ jobs:
       - name: Obter código
         uses: actions/checkout@v4
 
+      - name: Validar PHP e JavaScript do ChatGEB
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in chatgeb/api.php chatgeb/chat-functions.php chatgeb/push.php chatgeb/meet.php chatgeb/google-config.php chatgeb/mail-config.php; do
+            php -l "$source"
+          done
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('chatgeb/index.html', 'utf8');
+          const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/);
+          if (!inlineScript) throw new Error('Script principal do ChatGEB ausente');
+          new Function(inlineScript[1]);
+          console.log('JavaScript do ChatGEB: sintaxe válida');
+          NODE
+
       - name: Preparar somente arquivos públicos
         shell: bash
         run: |
