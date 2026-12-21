@@ -104,3 +104,25 @@ Os avisos visuais foram reforçados com **efeito de pulsação de alto contraste
 - [47 — Guia de testes](https://docs.google.com/document/d/1kR2n2FXCKC9UrxiMI2A4olXZMcNVOI-nEC7ePQgU26g/edit)
 
 **Última execução validada:** [GitHub Actions 50892704111](https://github.com/aeduardasantana/gebconecta/actions/runs/50892704111), deploy FTP success.
+
+## Acesso de clientes separado da administração e novo ícone (21/12/2026)
+
+**Atendimento público para os clientes:** https://agenzap.compassrosesystems.com.br/chatgeb/
+- Cliente escolhe o braço do GEB e pode conversar sem cadastro ou entrar usando sua própria conta Google.
+- O cliente não vê a entrada, os botões de administração ou instruções para funcionários. As opções de visitante e Google nessa tela são ambas para clientes.
+- A autorização no backend permanece obrigatória: saber a URL administrativa nunca concede acesso às conversas.
+
+**Acesso da administração:** https://agenzap.compassrosesystems.com.br/chatgeb/equipe/
+- Página com identidade própria e Google Sign-In, distinta da jornada do cliente.
+- Após autenticação e confirmação de `isAdmin` pelo servidor, encaminha à Caixa de atendimento `/chatgeb/?acesso=equipe#equipe`. A conta não autorizada não consegue abrir a caixa.
+- A conta Google já autorizada mantém o acesso a todas as áreas. Não há novo aplicativo OAuth nem custo adicional.
+
+**Ícone da instalação:** `chatgeb/icon-digital.svg` agora mostra a **digital oficial do GEB dentro de um balão de conversa**. Foi utilizado diretamente o ativo da identidade institucional `LOGO GEB -INSTITUCIONAL.png`, sem redesenhar a digital. A imagem original está embutida no SVG com enquadramento, sem depender de arquivos externos; `manifest.webmanifest`, favicon do site e notificação foram atualizados para a nova URL de ícone. O ícone antigo foi preservado para compatibilidade com instalações anteriores.
+
+**Atenção à atualização de PWAs existentes:** O Chrome pode manter o ícone antigo de um aplicativo já instalado. Nesses casos, pode ser necessário remover e reinstalar o app, **sem marcar opções que excluam dados do site**. A reinstalação pode exigir nova autorização do usuário para notificações e nova sessão, conforme o navegador.
+
+**Códigos 43 e 46:** já integrados ao GitHub e publicados anteriormente. Não copiar para Apps Script, Drive de execução nem Locaweb. Os documentos do Google Drive são apenas fonte de referência.
+
+Códigos atualizados para consulta no Drive:
+- [50 — Página administrativa dedicada](https://docs.google.com/document/d/1HuD0ZHmrFuWhA1eVfQ8SRAhVNIREUrCoW1FNrQgP6iU/edit)
+- [51 — Interface de atendimento atual](https://docs.google.com/document/d/14RvJafq_epZ0y9tsQYPChXW2g5vdubGUrR_4S5Mu4sE/edit)
