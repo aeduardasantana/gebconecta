@@ -15,7 +15,7 @@
 .brand{font-weight:800;text-decoration:none;color:#20252b;display:flex;align-items:center;gap:9px;font-size:19px}
 .notification-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #notificationToggle{border-color:#c89739;background:#fffdf8}
-.notify-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+.notify-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:6px;z-index:12;box-shadow:0 10px 30px #20252b19;font-size:14px;
   max-width:1100px;margin:12px auto 0;padding:12px 17px;border:2px solid #C89739;border-radius:12px;
   background:#fff7df;color:#20252b;font-weight:700}
 .notify-banner button{background:#20252b;color:white;border:0;border-radius:8px;padding:8px 12px;min-height:38px}
@@ -39,6 +39,11 @@
 .article-links li{min-width:210px;max-width:400px;line-height:1.5}
 .article-links a{color:#20252b;font-size:13px;text-decoration:underline;text-underline-offset:2px}
 .articles-footer{width:100%;padding:12px clamp(16px,4vw,60px);border-top:1px solid #e2dace;background:#fcfaf6}
+.articles-footer{border-top:1px solid #e1d8c9}
+.article-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;list-style:none;margin:8px 0;padding:0}
+.article-links li{min-width:0;max-width:none;padding:9px 12px;border:1px solid #e1d7c8;border-radius:9px;background:white}
+.article-links a{font-weight:600;text-decoration:none}
+.article-links a:hover{text-decoration:underline}
 .articles-footer h2{font-size:15px;margin:0 0 7px}
 .articles-footer p{font-size:12px;margin:0 0 7px}
 .articles-footer .more{display:inline-block;font-size:13px;font-weight:750;margin-top:7px;color:#20252b}
@@ -58,7 +63,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 .hint{margin:0;font-size:13px}.info{background:#fcf7ec;border:1px solid #e9d5ac;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;color:#5b4a2d}
 .error{color:#a52b2b;font-weight:600;font-size:14px;line-height:1.5}.success{color:#225d47;font-size:14px;line-height:1.5}
 #googleButton{display:flex;justify-content:center;min-height:44px;align-items:center}#googleMsg{margin:4px 0 0;text-align:center}
-.chat{display:grid;grid-template-rows:auto auto auto auto minmax(260px,1fr) auto;gap:0;min-height:calc(100vh - 205px);background:#fff;border:1px solid #e2d8cb;border-radius:16px;overflow:hidden;box-shadow:0 12px 38px #20252b09}
+.chat{display:flex;flex-direction:column;gap:0;min-height:calc(100vh - 205px);background:#fff;border:1px solid #e2d8cb;border-radius:16px;overflow:hidden;box-shadow:0 12px 38px #20252b09}
 #adminView .chat{grid-template-rows:auto auto minmax(260px,1fr) auto}
 .meetbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 18px;background:#f1f5ff;border-bottom:1px solid #d4ddea}
 .meetbar strong{color:#1d3154}
@@ -75,6 +80,25 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 .sound-preview{background:transparent;border:1px solid #c3ab79;border-radius:9px;padding:7px 11px;min-height:42px;font-size:13px}
 .chathead{padding:16px 20px;border-bottom:1px solid #e9e3da;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
 .guestinvite,.guestpanel{padding:13px 18px;border-bottom:1px solid #e9e3da;background:#fffaf0}
+.guestinvite strong{font-size:15px;color:#20252b}.guestinvite p{font-size:13px;max-width:630px}
+.onboarding-banner{border-left:4px solid #c89739;background:#fffcf3}
+@keyframes gebAttention{0%,55%,100%{box-shadow:inset 0 0 0 0 #c8973900;background:#fffaf0}
+  70%,86%{box-shadow:inset 0 0 0 2px #c89739;background:#fff0bf}}
+.onboarding-banner.attention{animation:gebAttention 4.6s ease-in-out infinite}
+.onboarding-banner.compact{padding:9px 15px}.onboarding-banner.compact p{display:none}.onboarding-banner.compact .navbtn.secondary{display:none}
+.onboarding-banner .navbtn{background:#20252b;color:#fff;border-color:#20252b}
+.onboarding-banner .navbtn.secondary{background:#fff;color:#20252b;border-color:#bfb5a7}
+.privacy-brief{background:#f8f4eb;border-bottom:1px solid #e4dacb;padding:11px 18px}
+.privacy-brief .privacy-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.privacy-brief p{margin:4px 0 0;font-size:13px;color:#3b444e}
+.privacy-brief strong{font-size:14px}
+.privacy-brief button,.privacy-mini{font-size:12px;font-weight:700;background:#fff;color:#20252b;border:1px solid #bdb1a1;border-radius:8px;min-height:38px;padding:7px 12px}
+.privacy-mini{justify-self:start;margin:8px 16px;display:inline-flex;align-items:center;gap:5px}
+.chathead .actions{justify-content:flex-end}
+@media(max-width:700px){.chathead{align-items:flex-start}.chathead .actions{justify-content:flex-start;width:100%}
+  .chathead .actions .navbtn{min-height:38px}.notification-actions{gap:5px}.sound-preview{min-height:38px}}
+@media(prefers-reduced-motion:reduce){.onboarding-banner.attention{animation:none;border-left-width:7px}}
+
 .guestinvite{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .guestinvite p{margin:0;font-size:13px}
 .guestpanel p{font-size:13px;margin:0 0 10px}
@@ -85,7 +109,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 @media(max-width:700px){.guestfields{grid-template-columns:1fr}}
 .chathead h1{font-size:22px;margin:0}.chathead p{margin:2px 0 0;font-size:13px}
 .navbtn{border:1px solid #bbb1a2;background:#fff;color:#20252b;border-radius:9px;min-height:42px;padding:8px 12px;font-weight:700}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.messages{overflow-y:auto;min-height:270px;max-height:70vh;padding:20px;display:flex;flex-direction:column;gap:12px;background:#fcfaf6}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.messages{flex:1;overflow-y:auto;min-height:270px;max-height:70vh;padding:20px;display:flex;flex-direction:column;gap:12px;background:#fcfaf6}
 .bubble{max-width:min(82%,660px);border-radius:15px;padding:12px 15px;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:#ebedea;align-self:flex-start}
 .bubble.mine{align-self:flex-end;background:#20252b;color:#fff}.bubble.system{align-self:center;background:#f5eddc;border:1px solid #dfd0ae;color:#564724;font-size:13px;text-align:center}
 .bubble .by{display:block;font-size:11px;opacity:.78;margin-bottom:3px;font-weight:700}.empty{margin:auto;color:#706a60;text-align:center;line-height:1.7;font-size:15px;max-width:470px}
@@ -120,9 +144,18 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 <section id="chatView" class="chat" hidden aria-label="Conversa ChatGEB">
  <div class="chathead"><div class="area-identity"><h1 id="chatTitle">Conversa</h1><label for="chatChannel">Área de atendimento</label><select id="chatChannel"><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option></select><p id="chatSubtitle">Atendimento do GEB</p></div><div class="actions"><button id="showAdmin" type="button" class="navbtn" hidden>Caixa da equipe <span id="adminUnread" class="flash-dot" hidden aria-label="Nova mensagem"></span></button><button id="editGuest" type="button" class="navbtn" hidden>Meu nome e contato</button><button id="showProfile" type="button" class="navbtn" hidden>Meu cadastro</button><button id="leaveChat" type="button" class="navbtn">Sair</button><button id="logout" type="button" class="navbtn" hidden>Sair da conta</button></div></div>
 
- <section id="guestInvite" class="guestinvite" hidden aria-label="Identificação opcional">
-   <p>Você está como <strong>Anônimo</strong>. Deseja informar seu nome, e-mail e telefone para facilitar o atendimento? Não é obrigatório.</p>
-   <div class="actions"><button id="openGuestForm" class="navbtn" type="button">Informar meus dados</button><button id="ignoreGuestForm" class="navbtn" type="button">Agora não</button></div>
+ <section id="privacyNotice" class="privacy-brief" hidden aria-label="Informação sobre privacidade">
+  <div class="privacy-line"><strong>Privacidade do seu atendimento</strong><button id="dismissPrivacy" type="button">Entendi</button></div>
+  <p id="privacyText">Sua conversa fica disponível à pessoa autorizada a atender este canal. Não compartilhe senhas nem códigos de acesso.</p>
+ </section>
+ <button id="privacySummary" class="privacy-mini" type="button" hidden aria-expanded="false">ⓘ Privacidade e segurança · Ver orientação</button>
+ <section id="guestInvite" class="guestinvite onboarding-banner attention" hidden aria-label="Convite para informar seus dados">
+  <div><strong id="guestInviteTitle">Complete seus dados, se desejar</strong><p id="guestInviteMessage">Informe nome, e-mail e telefone para facilitar seu atendimento. Não é necessário criar uma conta.</p></div>
+  <div class="actions"><button id="openGuestForm" class="navbtn" type="button">Completar meus dados</button><button id="ignoreGuestForm" class="navbtn secondary" type="button">Agora não</button></div>
+ </section>
+ <section id="installInvite" class="guestinvite onboarding-banner attention" hidden aria-label="Convite para instalar o aplicativo">
+  <div><strong>Leve o ChatGEB com você</strong><p>Instale o aplicativo para abrir suas conversas diretamente pelo celular ou computador. As notificações dependem de sua permissão.</p><p id="installInstructions" class="small" role="status" aria-live="polite" hidden></p></div>
+  <div class="actions"><button id="installFromInvite" class="navbtn" type="button">Instalar ChatGEB</button><button id="laterInstall" class="navbtn secondary" type="button">Agora não</button><button id="installedAck" class="navbtn secondary" type="button">Já instalei</button></div>
  </section>
  <section id="guestPanel" class="guestpanel" hidden aria-label="Como deseja ser chamado">
    <h2 style="font-size:18px">Como podemos chamar você?</h2>
@@ -142,7 +175,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
   <div class="actions"><button id="requestMeet" type="button">Solicitar videochamada</button><button id="cancelMeet" type="button" hidden>Cancelar pedido</button><a id="meetJoin" class="meet-join" href="#" target="_blank" rel="noopener noreferrer" hidden>Entrar na videochamada</a></div>
  </section>
  <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da conversa"><div class="empty">Escreva sua mensagem abaixo para iniciar a conversa.</div></div>
- <form id="sendForm" class="composer"><div class="info" id="chatAlert">Sua mensagem será encaminhada à área escolhida e poderá ser consultada pela equipe autorizada do GEB. Não compartilhe senhas nem códigos de acesso.</div><label for="chatText">Sua mensagem</label><div class="sendline"><textarea id="chatText" maxlength="1500" placeholder="Escreva aqui o que você precisa…" required rows="2"></textarea><button id="sendButton" type="submit">Enviar</button></div><div id="sendMessage" role="status" aria-live="polite" class="small"></div></form>
+ <form id="sendForm" class="composer"><label for="chatText">Sua mensagem</label><div class="sendline"><textarea id="chatText" maxlength="1500" placeholder="Escreva aqui o que você precisa…" required rows="2"></textarea><button id="sendButton" type="submit">Enviar</button></div><div id="sendMessage" role="status" aria-live="polite" class="small"></div></form>
 </section>
 <section id="profileView" class="profilebox" hidden><button id="backProfile" type="button" class="navbtn">← Voltar à conversa</button><div class="panel" style="margin-top:16px"><h2>Meu cadastro</h2><p id="profileEmail" class="small"></p><form id="profileForm" class="stack"><label class="field">Nome completo<input id="fullName" autocomplete="name" maxlength="120" required></label><div class="formgrid"><label class="field">DDI<input id="ddi" type="tel" value="+55" required></label><label class="field">DDD<input id="ddd" inputmode="numeric" required placeholder="62"></label><label class="field">WhatsApp<input id="number" type="tel" inputmode="tel" required></label></div><label class="field">Data de nascimento<input id="birthDate" type="date" required></label><label class="checkbox"><input id="birthdayOptIn" type="checkbox">Quero receber felicitações de aniversário quando o recurso estiver disponível.</label><button class="choice" type="submit">Salvar meus dados</button><p id="profileStatus" class="small" role="status" aria-live="polite"></p></form></div></section>
 <section id="adminView" hidden><div class="actions" style="margin-bottom:16px"><button id="backAdmin" type="button" class="navbtn">← Minha conversa</button></div><h1 style="font-size:30px">Caixa de atendimento</h1><p>Mensagens recebidas pelos canais do Grupo Eduarda Bispo. Somente contas autorizadas podem visualizar e responder.</p><div class="admin-filter"><label for="adminChannelFilter">Filtrar por área</label><select id="adminChannelFilter"><option value="">Todas as áreas</option><option value="saude">GEB Saúde</option><option value="educacao">GEB Educação</option><option value="empresarial">GEB Empresarial</option><option value="inclusao">GEB Inclusão</option><option value="tecnologia">GEB Tecnologia</option><option value="eduarda">Eduarda Bispo</option><option value="institucional">Atendimento geral — histórico anterior</option></select></div><div class="split"><div id="adminList" class="listbox"><p class="small">Carregando conversas…</p></div><div class="chat" style="min-height:520px"><div class="chathead"><div><h2 id="adminTitle" style="margin:0">Escolha uma conversa</h2><p id="adminIdentity" class="small" style="margin:5px 0 0"></p></div></div><section id="adminMeetBox" class="meetadmin" hidden aria-label="Gerenciar solicitação de videochamada">
@@ -164,7 +197,7 @@ const CHANNELS={saude:'GEB Saúde',educacao:'GEB Educação',empresarial:'GEB Em
 const BLOG_CAT={saude:'Saúde',educacao:'Educação',empresarial:'Empresarial',inclusao:'Inclusão',tecnologia:'Tecnologia',eduarda:'Desenvolvimento'};
 const sourceParam=new URLSearchParams(location.search).get('canal')||'';
 const initialChannel=Object.hasOwn(CHANNELS,sourceParam)&&sourceParam!=='institucional'?sourceParam:'';
-const state={csrf:'',account:null,isAdmin:false,clientId:'',googleNonce:'',view:'welcomeView',selectedThread:'',lastMessages:'',lastAdminMessages:'',ready:false,guest:null,guestPromptDismissed:false,guestCode:'',vapidPublicKey:'',notificationsEnabled:false,pushSubscribed:false,chatSeen:null,adminSeen:null,channel:initialChannel,adminFilter:'',selectedContactName:'',blogArticles:null,meetSeen:{},adminMeetSeen:null,meetState:null};
+const state={csrf:'',account:null,isAdmin:false,clientId:'',googleNonce:'',view:'welcomeView',selectedThread:'',lastMessages:'',lastAdminMessages:'',ready:false,guest:null,guestPromptDismissed:false,installPromptDismissed:false,appInstallAcknowledged:false,guestCode:'',vapidPublicKey:'',notificationsEnabled:false,pushSubscribed:false,chatSeen:null,adminSeen:null,channel:initialChannel,adminFilter:'',selectedContactName:'',selectedChannel:'',blogArticles:null,meetSeen:{},adminMeetSeen:null,meetState:null};
 const $=id=>document.getElementById(id);
 function notice(id,msg,err){const x=$(id);x.textContent=msg||'';x.className=err?'error':'small';}
 function view(id){['welcomeView','chatView','profileView','adminView'].forEach(v=>$(v).hidden=v!==id);state.view=id;}
@@ -199,7 +232,8 @@ function renderMessages(target,messages,mineSender){
  for(const m of messages){const b=document.createElement('div');b.className='bubble'+(m.sender===mineSender?' mine':'')+(m.sender==='system'?' system':'');const by=document.createElement('span');by.className='by';
  const person=target==='adminMessages'?(state.selectedContactName||'Anônimo'):
    state.account?(state.account.fullName||state.account.email||'Você'):(state.guest&&state.guest.name?state.guest.name:'Anônimo');
- by.textContent=m.sender==='operator'?'Equipe GEB':m.sender==='visitor'?person:'Aviso';const t=document.createElement('span');t.textContent=m.body;b.append(by,t);el.append(b);}
+ by.textContent=m.sender==='operator'?(CHANNELS[target==='adminMessages'?state.selectedChannel:state.channel]||'Atendimento GEB'):
+  m.sender==='visitor'?person:'Aviso';const t=document.createElement('span');t.textContent=m.body;b.append(by,t);el.append(b);}
  el.scrollTop=el.scrollHeight;
 }
 
@@ -337,23 +371,26 @@ $('notificationToggle').addEventListener('click',async()=>{
 });
 window.addEventListener('pointerdown',()=>{if(state.notificationsEnabled)unlockSound();},{passive:true});
 window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();installPrompt=event;$('installChat').hidden=false;
+ event.preventDefault();installPrompt=event;updateOnboarding();
 });
-$('installChat').addEventListener('click',async()=>{
- if(!installPrompt){notice('notificationHelp','Para instalar, utilize a opção de instalação do navegador.');return;}
- installPrompt.prompt();await installPrompt.userChoice;
- installPrompt=null;$('installChat').hidden=true;
+$('installChat').addEventListener('click',installApp);
+window.addEventListener('appinstalled',()=>{
+ state.appInstallAcknowledged=true;
+ try{localStorage.setItem('chatgeb_installed_ack_v1','1')}catch(_){}
+ installPrompt=null;updateOnboarding();
 });
-window.addEventListener('appinstalled',()=>{$('installChat').hidden=true;});
+window.matchMedia?.('(display-mode: standalone)')?.addEventListener?.('change',updateOnboarding);
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
  navigator.serviceWorker.addEventListener('message',event=>{
    if(event.data?.type==='chatgeb:new-message'){
-     if(state.view==='chatView')loadChat().catch(()=>{});
+     if(state.channel && (state.view==='chatView'||state.view==='welcomeView'))loadChat().catch(()=>{});
      if(state.isAdmin)loadThreads().catch(()=>{});
    }
    if(event.data?.type==='chatgeb:open' && state.csrf){
-     if(state.account)enterChat(false).catch(()=>{});else enterChat(true).catch(()=>{});
+     // Se o aplicativo abrir sem área, a pessoa escolhe antes de acessar a conversa.
+     if(state.channel)enterChat(!signed()).catch(()=>{});
+     else view('welcomeView');
    }
  });
 }
@@ -362,7 +399,7 @@ async function restoreNotifications(){
  if(state.notificationsEnabled && 'Notification' in window && Notification.permission==='granted'){
    try{await pushSubscribe()}catch(_){state.pushSubscribed=false}
  }else if(state.notificationsEnabled && 'Notification' in window && Notification.permission==='denied'){
-   notice('notificationHelp','Notificações bloqueadas pelo navegador. O som exige ativação após uma interação.');
+   notice('notificationHelp','Notificações do aparelho bloqueadas neste navegador. Os avisos dentro do ChatGEB continuam disponíveis; para ouvir o toque, ative o som.');
  }
  setAlertButton();
 }
@@ -468,28 +505,101 @@ async function loadChat(){
  const incoming=new Set(res.messages.filter(m=>m.sender==='operator').map(m=>m.id));
  if(state.chatSeen!==null){
    const fresh=[...incoming].filter(id=>!state.chatSeen.has(id));
-   if(fresh.length)toastNewMessage('A equipe do GEB respondeu à sua conversa.');
+   if(fresh.length)toastNewMessage('Sua mensagem foi respondida.');
  }
  state.chatSeen=incoming;
  renderMessages('messages',res.messages,'visitor');
  await loadMeet();
 }
+
+function installedOnDevice(){
+ const display=window.matchMedia?.('(display-mode: standalone)');
+ return !!(display?.matches || navigator.standalone===true || state.appInstallAcknowledged);
+}
+function profileReady(){
+ if(signed())return !!state.account?.profileComplete;
+ const g=state.guest||{};
+ return !!(String(g.name||'').trim() && String(g.email||'').trim() && String(g.phone||'').trim());
+}
+function updateOnboarding(){
+ const show=state.view==='chatView' && !!state.channel;
+ const missing=show && !profileReady();
+ const profileInvite=$('guestInvite'),installInvite=$('installInvite');
+ profileInvite.hidden=!missing;
+ if(missing){
+  $('guestInviteTitle').textContent=signed()?'Complete seu cadastro':'Complete seus dados, se desejar';
+  $('guestInviteMessage').textContent=signed()?
+    'Atualize seus dados para facilitar o atendimento. Seu login pelo Google já está ativo.':
+    'Informe nome, e-mail e telefone para facilitar futuras respostas. É opcional e não cria uma conta.';
+  $('openGuestForm').textContent=signed()?'Completar meu cadastro':'Completar meus dados';
+  profileInvite.classList.toggle('compact',state.guestPromptDismissed);
+ }
+ const installing=show && !missing && !installedOnDevice();
+ installInvite.hidden=!installing;
+ installInvite.classList.toggle('compact',state.installPromptDismissed);
+ $('installChat').hidden=!installing || !installPrompt;
+ if(installing){
+  $('installFromInvite').textContent=installPrompt?'Instalar ChatGEB':'Como instalar';
+ }
+}
+function showInstallInstructions(){
+ const agent=navigator.userAgent||'';
+ let guidance='No menu do navegador, escolha Instalar aplicativo ou Adicionar à tela inicial.';
+ if(/iPhone|iPad|iPod/i.test(agent)){
+  guidance='No Safari, toque em Compartilhar e escolha Adicionar à Tela de Início. Depois, abra o ChatGEB pelo novo ícone.';
+ }else if(/Android/i.test(agent)){
+  guidance='No menu do Chrome, toque em Instalar aplicativo ou Adicionar à tela inicial.';
+ }
+ $('installInstructions').textContent=guidance;
+ $('installInstructions').hidden=false;
+ $('installInvite').classList.remove('compact');
+ state.installPromptDismissed=false;
+}
+async function installApp(){
+ if(installedOnDevice()){updateOnboarding();return;}
+ if(!installPrompt){showInstallInstructions();return;}
+ const event=installPrompt;
+ try{
+  event.prompt();
+  const choice=await event.userChoice;
+  installPrompt=null;
+  if(choice?.outcome!=='accepted'){
+   notice('notificationHelp','Se preferir, você pode instalar o ChatGEB posteriormente.');
+  }
+ }catch(_){showInstallInstructions()}
+ updateOnboarding();
+}
+$('installFromInvite').addEventListener('click',installApp);
+$('laterInstall').addEventListener('click',()=>{
+ state.installPromptDismissed=true;updateOnboarding();
+});
+$('installedAck').addEventListener('click',()=>{
+ state.appInstallAcknowledged=true;
+ try{localStorage.setItem('chatgeb_installed_ack_v1','1')}catch(_){}
+ updateOnboarding();
+});
+try{state.appInstallAcknowledged=localStorage.getItem('chatgeb_installed_ack_v1')==='1'}catch(_){}
+
 async function loadGuestProfile(){
  const r=await api('guest_profile',{channel:state.channel});state.guest=r.profile||{};state.guestCode=r.visitorCode||'';
  $('guestName').value=state.guest.name||'';$('guestEmail').value=state.guest.email||'';$('guestPhone').value=state.guest.phone||'';
  $('chatSubtitle').textContent='Você está como '+(state.guest.name||'Anônimo')+' · '+CHANNELS[state.channel];
- const filled=!!(state.guest.name||state.guest.email||state.guest.phone);
- $('guestInvite').hidden=filled||state.guestPromptDismissed;
  $('guestPanel').hidden=true;
  state.lastMessages='';await loadChat();
+ updateOnboarding();
 }
-function openGuestPanel(){$('guestInvite').hidden=true;$('guestPanel').hidden=false;$('guestName').focus();}
+function openGuestPanel(){
+ if(signed()){$('showProfile').click();return;}
+ $('guestInvite').hidden=true;
+ $('guestPanel').hidden=false;
+ $('guestName').focus();
+}
 $('editGuest').addEventListener('click',openGuestPanel);
 $('openGuestForm').addEventListener('click',openGuestPanel);
-$('ignoreGuestForm').addEventListener('click',()=>{state.guestPromptDismissed=true;$('guestInvite').hidden=true;});
-$('cancelGuest').addEventListener('click',()=>{$('guestPanel').hidden=true;});
+$('ignoreGuestForm').addEventListener('click',()=>{state.guestPromptDismissed=true;updateOnboarding();});
+$('cancelGuest').addEventListener('click',()=>{$('guestPanel').hidden=true;updateOnboarding();});
 $('clearGuest').addEventListener('click',async()=>{
- try{const r=await api('guest_profile_save',{channel:state.channel,name:'',email:'',phone:''});state.guest=r.profile;state.guestPromptDismissed=true;$('guestName').value='';$('guestEmail').value='';$('guestPhone').value='';$('chatSubtitle').textContent='Você está como Anônimo · '+CHANNELS[state.channel];state.lastMessages='';await loadChat();notice('guestMessage','Dados de identificação apagados. Sua conversa continua disponível.');}catch(e){notice('guestMessage',e.message,true);}
+ try{const r=await api('guest_profile_save',{channel:state.channel,name:'',email:'',phone:''});state.guest=r.profile;state.guestPromptDismissed=false;$('guestName').value='';$('guestEmail').value='';$('guestPhone').value='';$('chatSubtitle').textContent='Você está como Anônimo · '+CHANNELS[state.channel];state.lastMessages='';await loadChat();updateOnboarding();notice('guestMessage','Dados de identificação apagados. Sua conversa continua disponível.');}catch(e){notice('guestMessage',e.message,true);}
 });
 $('guestForm').addEventListener('submit',async event=>{
  event.preventDefault();
@@ -498,7 +608,7 @@ $('guestForm').addEventListener('submit',async event=>{
   const r=await api('guest_profile_save',{channel:state.channel,name:$('guestName').value.trim(),email:$('guestEmail').value.trim(),phone:$('guestPhone').value.trim()});
   state.guest=r.profile;state.guestPromptDismissed=true;
   $('chatSubtitle').textContent='Você está como '+(state.guest.name||'Anônimo')+' · '+CHANNELS[state.channel];
-  $('guestPanel').hidden=true;state.lastMessages='';await loadChat();notice('sendMessage','Informações salvas apenas para esta conversa. Você pode alterar ou apagar quando quiser.');
+  $('guestPanel').hidden=true;state.lastMessages='';await loadChat();updateOnboarding();notice('sendMessage','Informações salvas apenas para esta conversa. Você pode alterar ou apagar quando quiser.');
  }catch(e){notice('guestMessage',e.message,true);}finally{if(button)button.disabled=false;}
 });
 
@@ -582,9 +692,45 @@ function selectChannel(channel,source){
  }
  notice('welcomeMessage','',false);
  renderArticles();
+ if(state.view==='welcomeView' && state.channel)loadChat().catch(()=>{});
 }
 $('welcomeChannel').addEventListener('change',()=>selectChannel($('welcomeChannel').value,'welcome'));
 $('chatChannel').addEventListener('change',()=>selectChannel($('chatChannel').value,'chat'));
+
+let privacyTimer=null;
+function collapsePrivacy(){
+ clearTimeout(privacyTimer);privacyTimer=null;
+ $('privacyNotice').hidden=true;
+ $('privacySummary').hidden=false;
+ $('privacySummary').setAttribute('aria-expanded','false');
+}
+function showPrivacyIntro(){
+ clearTimeout(privacyTimer);
+ const channel=state.channel;
+ $('privacyText').textContent='Atendimento de '+CHANNELS[channel]+'. Suas mensagens ficam disponíveis à pessoa autorizada a atender este canal. Não compartilhe senhas nem códigos de acesso.';
+ let seen=false;
+ try{
+  const key='chatgeb_privacy_notice_v1_'+channel;
+  seen=sessionStorage.getItem(key)==='1';
+  if(!seen)sessionStorage.setItem(key,'1');
+ }catch(_){}
+ $('privacyNotice').hidden=seen;
+ $('privacySummary').hidden=!seen;
+ $('privacySummary').setAttribute('aria-expanded',seen?'false':'true');
+ if(!seen){
+  privacyTimer=setTimeout(()=>{
+   if(state.channel===channel)collapsePrivacy();
+  },6500);
+ }
+}
+$('dismissPrivacy').addEventListener('click',collapsePrivacy);
+$('privacySummary').addEventListener('click',()=>{
+ clearTimeout(privacyTimer);privacyTimer=null;
+ $('privacySummary').hidden=true;
+ $('privacyNotice').hidden=false;
+ $('privacySummary').setAttribute('aria-expanded','true');
+});
+
 async function enterChat(guest){
  if(!state.channel){
   view('welcomeView');notice('welcomeMessage','Selecione a área do GEB com a qual deseja falar.',true);
@@ -592,10 +738,14 @@ async function enterChat(guest){
  }
  if(guest){location.hash='guest';}else{location.hash='conversa';}
  view('chatView');$('chatChannel').value=state.channel;setAccount(state.account,state.isAdmin);showMeetStatus(state.meetState&&state.meetSeen[state.channel]?state.meetState:{status:'none'});
- $('chatAlert').textContent='Atendimento de '+CHANNELS[state.channel]+'. Suas mensagens ficam disponíveis à pessoa autorizada a atender este canal. Não compartilhe senhas nem códigos de acesso.';
- notice('sendMessage','');try{if(!state.csrf){const s=await api('status');state.csrf=s.csrf;}await loadChat();if(guest&&!signed())await loadGuestProfile();}catch(e){notice('sendMessage',e.message,true);} $('chatText').focus({preventScroll:true});}
+ showPrivacyIntro();
+ notice('sendMessage','');try{if(!state.csrf){const s=await api('status');state.csrf=s.csrf;}await loadChat();if(guest&&!signed())await loadGuestProfile();}catch(e){notice('sendMessage',e.message,true);} updateOnboarding();$('chatText').focus({preventScroll:true});}
 $('enterGuest').addEventListener('click',()=>enterChat(!signed()));
-$('leaveChat').addEventListener('click',()=>{view('welcomeView');location.hash='inicio';});
+$('leaveChat').addEventListener('click',()=>{
+ view('welcomeView');location.hash='inicio';
+ // A sessão continua ativa. Mesmo na página inicial, as respostas serão consultadas.
+ if(state.channel)loadChat().catch(()=>{});
+});
 $('sendForm').addEventListener('submit',async event=>{event.preventDefault();const txt=$('chatText');const msg=txt.value.trim();if(!msg)return;const button=$('sendButton');button.disabled=true;notice('sendMessage','Enviando…');try{const r=await api('chat_send',{channel:state.channel,message:msg});txt.value='';renderMessages('messages',r.messages,'visitor');notice('sendMessage','Mensagem registrada nesta conversa.');}catch(e){notice('sendMessage',e.message,true)}finally{button.disabled=false;txt.focus();}});
 $('logout').addEventListener('click',async()=>{try{if(state.pushSubscribed){try{const reg=await navigator.serviceWorker.getRegistration('./');const sub=reg&&await reg.pushManager.getSubscription();if(sub)await api('push_unsubscribe',{endpoint:sub.endpoint});}catch(_){}}
  await api('logout');const s=await api('status');state.csrf=s.csrf;setAccount(null,false);state.lastMessages='';view('welcomeView');location.hash='inicio';}catch(e){notice('sendMessage',e.message,true)}});
@@ -619,7 +769,7 @@ function initGoogle(clientId){
 }
 $('showProfile').addEventListener('click',()=>{if(!signed())return;const a=state.account;$('profileEmail').textContent='Conta Google: '+a.email;$('fullName').value=a.fullName||'';$('ddi').value=a.ddi||'+55';$('ddd').value=a.ddd||'';$('number').value=a.number||'';$('birthDate').value=a.birthDate||'';$('birthdayOptIn').checked=!!a.birthdayOptIn;notice('profileStatus','');view('profileView')});
 $('backProfile').addEventListener('click',()=>enterChat(false));
-$('profileForm').addEventListener('submit',async event=>{event.preventDefault();try{const result=await api('save_profile',{fullName:$('fullName').value.trim(),ddi:$('ddi').value.trim(),ddd:$('ddd').value.trim(),number:$('number').value.trim(),birthDate:$('birthDate').value,birthdayOptIn:$('birthdayOptIn').checked});setAccount(result.account,state.isAdmin);notice('profileStatus','Cadastro atualizado.');}catch(e){notice('profileStatus',e.message,true)}});
+$('profileForm').addEventListener('submit',async event=>{event.preventDefault();try{const result=await api('save_profile',{fullName:$('fullName').value.trim(),ddi:$('ddi').value.trim(),ddd:$('ddd').value.trim(),number:$('number').value.trim(),birthDate:$('birthDate').value,birthdayOptIn:$('birthdayOptIn').checked});setAccount(result.account,state.isAdmin);notice('profileStatus','Cadastro atualizado.');updateOnboarding();}catch(e){notice('profileStatus',e.message,true)}});
 async function loadThreads(){
  const data=await api('admin_threads');const list=$('adminList');list.replaceChildren();
  const current=new Map(data.threads.map(t=>[t.id,t.lastId]));
@@ -646,6 +796,7 @@ async function loadThreads(){
   btn.append(title,details,document.createElement('br'),preview);
   btn.addEventListener('click',()=>{
    state.selectedThread=t.id;
+   state.selectedChannel=t.channel;
    state.selectedContactName=t.contactName||(t.identityVerified?(t.name||'Usuário'):'Anônimo');
    $('adminTitle').textContent=(CHANNELS[t.channel]||'Atendimento geral')+' · '+(t.name||'Anônimo');
    $('adminIdentity').textContent=contact.join(' · ')+(t.identityVerified?'':' · Informações declaradas, sem verificação');
@@ -666,7 +817,7 @@ $('showAdmin').addEventListener('click',openStaff);
 $('enterStaff').addEventListener('click',openStaff);
 $('adminChannelFilter').addEventListener('change',()=>{
  state.adminFilter=$('adminChannelFilter').value;
- state.selectedThread='';state.selectedContactName='';state.lastAdminMessages='';
+ state.selectedThread='';state.selectedContactName='';state.selectedChannel='';state.lastAdminMessages='';
  $('adminTitle').textContent='Escolha uma conversa';$('adminIdentity').textContent='';
  $('replyText').disabled=true;$('replyButton').disabled=true;
  $('adminMessages').replaceChildren();$('adminMeetBox').hidden=true;loadThreads().catch(e=>notice('replyStatus',e.message,true));
@@ -675,7 +826,7 @@ $('backAdmin').addEventListener('click',()=>enterChat(false));
 $('replyForm').addEventListener('submit',async event=>{event.preventDefault();if(!state.selectedThread)return;const msg=$('replyText').value.trim();if(!msg)return;$('replyButton').disabled=true;try{const r=await api('admin_reply',{thread:state.selectedThread,message:msg});$('replyText').value='';renderMessages('adminMessages',r.messages,'operator');notice('replyStatus','Resposta enviada.');await loadThreads();}catch(e){notice('replyStatus',e.message,true)}finally{$('replyButton').disabled=false;}});
 setInterval(()=>{
  if(!state.csrf)return;
- if(state.view==='chatView')loadChat().catch(()=>{});
+ if(state.channel && (state.view==='chatView'||state.view==='welcomeView'))loadChat().catch(()=>{});
  if(state.isAdmin)loadThreads().catch(()=>{});
  if(state.view==='adminView'){loadAdminMessages().catch(()=>{});loadAdminMeetStatus().catch(()=>{});}
 },9000);
@@ -685,7 +836,10 @@ setInterval(()=>{
  if(s.account&&state.isAdmin&&(location.hash==='#equipe'||!state.channel)){await openStaff();}
  else if(s.account&&state.channel){await enterChat(false);}
  else if(location.hash==='#guest'&&state.channel){await enterChat(true);}
- else view('welcomeView');}catch(e){view('welcomeView');notice('welcomeMessage','O serviço está indisponível. Você pode tentar novamente mais tarde: '+e.message,true);notice('googleMsg','O servidor ainda precisa ser configurado.',true);}})();
+ else {
+  view('welcomeView');
+  if(state.channel)await loadChat();
+ }}catch(e){view('welcomeView');notice('welcomeMessage','O serviço está indisponível. Você pode tentar novamente mais tarde: '+e.message,true);notice('googleMsg','O servidor ainda precisa ser configurado.',true);}})();
 })();
 </script>
 <script src="https://accounts.google.com/gsi/client?hl=pt-BR" async defer></script>
