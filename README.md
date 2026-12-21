@@ -86,3 +86,21 @@ Os avisos visuais foram reforçados com **efeito de pulsação de alto contraste
 - [41 — Rotas da API](https://docs.google.com/document/d/1S-hFsqVew9qnOjFcivgkDHJHfip5XVzkuFmnqai7nWU/edit)
 
 **Verificação:** commit `135768b74a20752f45e072a7be214673b25e69b8`. GitHub Actions `50890970163`, concluído com sucesso no FTP; envio por HTTP e carregamento real do feed do blog precisam ser verificados no navegador.
+
+## Assinatura sonora original e chamadas Google Meet (21/12/2026)
+
+- O ChatGEB agora possui **um toque de quatro notas criado especificamente para o projeto** por Web Audio. O botão "Ouvir toque" permite reproduzir a assinatura sem solicitar acesso a notificações. Os avisos automáticos só tocam quando ativados e liberados pelo navegador; push com o app fechado usa os recursos de notificação do sistema operacional.
+- Em cada canal e conversa, o cliente pode clicar em **Solicitar videochamada**; a solicitação chega à caixa da conta administrativa e pode ser aceita com um **link de reunião Google Meet real** ou recusada. O link fica vinculado ao ID da conversa e só é exposto ao solicitante após o aceite.
+- Os estados da solicitação (pendente, aceito, recusado, cancelado), as datas e o link ficam em tabela `chat_meet_requests` na base privada SQLite da Locaweb. O backend valida domínio e formato do link; não existem URL ou salas fictícias.
+- **Não há criação automática de salas Meet**, integração OAuth adicional nem compra de serviço. Quem atender deverá criar uma reunião no Meet e colar seu link ao aceitar. Links antigos podem expirar: reutilização não equivale a permanência garantida.
+- A notificação do pedido e do aceite aproveita o sistema de avisos Web Push existente; o texto da notificação não contém o conteúdo da conversa nem o link Meet.
+- O workflow agora executa `php -l` para os módulos públicos e verifica a sintaxe JS do ChatGEB antes de publicar. A implantação FTP confirmou o envio dos arquivos e a execução dos testes de sintaxe; **a operação em navegador real e o recebimento de push em segundo plano ainda precisam de homologação**.
+
+### Novos códigos em Google Docs
+- [43 — Frontend com assinatura sonora e Meet](https://docs.google.com/document/d/1N4HyZ5wjg7MSJZ6-cl_pBWaRb84RCjdDkX_n8l_Jxho/edit)
+- [44 — API com rotas de Meet](https://docs.google.com/document/d/1Zk6B52kcKKXaPySO0zHG85iGXjh5e30tWDU6h5savrk/edit)
+- [45 — Backend das conversas com pedidos Meet](https://docs.google.com/document/d/1YWpDOswg_EIzmUeWcjb8ejtH904lCV_INCU9A1gx2Tg/edit)
+- [46 — Módulo de solicitações Meet](https://docs.google.com/document/d/12ZwCVquF4aRBtw61hkasfrGoi07TNyOdZkKPD1xLGk0/edit)
+- [47 — Guia de testes](https://docs.google.com/document/d/1kR2n2FXCKC9UrxiMI2A4olXZMcNVOI-nEC7ePQgU26g/edit)
+
+**Última execução validada:** [GitHub Actions 50892704111](https://github.com/aeduardasantana/gebconecta/actions/runs/50892704111), deploy FTP success.
