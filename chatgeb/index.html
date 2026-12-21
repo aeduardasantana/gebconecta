@@ -217,8 +217,8 @@ async function disableNotifications(){
 $('notificationToggle').addEventListener('click',async()=>{
  if(state.notificationsEnabled){await disableNotifications();return;}
  // Solicitação de permissão feita diretamente no gesto do usuário.
- const permPromise=('Notification' in window)?Notification.requestPermission():Promise.resolve('unsupported');
  unlockSound();
+ const permPromise=('Notification' in window)?Notification.requestPermission():Promise.resolve('unsupported');
  state.notificationsEnabled=true;saveAlerts(true);setAlertButton();
  const perm=await permPromise;
  if(perm==='granted'){
