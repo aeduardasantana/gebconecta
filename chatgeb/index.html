@@ -14,6 +14,7 @@
 [hidden]{display:none!important}.skip{position:absolute;left:-100vw;top:12px;background:white;padding:12px;z-index:10}.skip:focus{left:12px}
 .topbar{background:#f6f1e7;border-bottom:1px solid #e5dfd6;padding:16px clamp(16px,4vw,60px);display:flex;gap:12px;align-items:center;justify-content:space-between}
 .brand{font-weight:800;text-decoration:none;color:#20252b;display:flex;align-items:center;gap:9px;font-size:19px}
+.brand-icon{display:block;flex:0 0 auto;width:40px;height:40px;border-radius:10px;object-fit:contain}
 .notification-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #notificationToggle{border-color:#c89739;background:#fffdf8}
 .notify-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:6px;z-index:12;box-shadow:0 10px 30px #20252b19;font-size:14px;
@@ -166,7 +167,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 @media(max-width:460px){
  .topbar{padding:9px 12px;gap:7px}
  .topbar .brand{font-size:16px}
- .topbar .brand-mark{width:32px;height:32px;font-size:11px}
+ .topbar .brand-icon{width:34px;height:34px}
  .notification-actions{gap:6px}
  .notification-actions button{min-height:36px;font-size:12px;padding:5px 8px}
  .welcome{gap:10px}
@@ -178,7 +179,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 <body>
 <a class="skip" href="#main">Ir para o conteúdo</a>
 <div class="shell">
-<header class="topbar"><a class="brand" href="../" aria-label="Ir para a página inicial do GEB Conecta"><span class="brand-mark" aria-hidden="true">GEB</span> ChatGEB</a><div class="notification-actions"><span class="top-note">Atendimento digital do Grupo Eduarda Bispo</span><button id="notificationToggle" type="button" class="navbtn" aria-describedby="notificationHelp">Ativar avisos e som</button><button id="previewAlert" type="button" class="sound-preview" title="Ouvir assinatura sonora original do ChatGEB">Ouvir toque</button><button id="installChat" type="button" class="navbtn" hidden>Instalar ChatGEB</button></div></header>
+<header class="topbar"><a class="brand" href="../" aria-label="Ir para a página inicial do GEB Conecta"><img class="brand-icon" src="./icon-geb.svg" width="40" height="40" alt="" decoding="async"> ChatGEB</a><div class="notification-actions"><span class="top-note">Atendimento digital do Grupo Eduarda Bispo</span><button id="notificationToggle" type="button" class="navbtn" aria-describedby="notificationHelp">Ativar avisos e som</button><button id="previewAlert" type="button" class="sound-preview" title="Ouvir assinatura sonora original do ChatGEB">Ouvir toque</button><button id="installChat" type="button" class="navbtn" hidden>Instalar ChatGEB</button></div></header>
 <div id="notificationBanner" class="notify-banner" role="status" aria-live="polite" hidden><span id="notificationBannerText">Você recebeu uma nova mensagem.</span><button id="dismissNotification" type="button">Entendi</button></div>
 <p id="notificationHelp" class="small" role="status" aria-live="polite" style="max-width:1100px;margin:0 auto;padding:0 18px"></p>
 <main id="main">
