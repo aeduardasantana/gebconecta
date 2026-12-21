@@ -287,6 +287,8 @@ try {
     chat_setup($pdo);
     require_once __DIR__ . '/push.php';
     geb_push_setup($pdo);
+    require_once __DIR__ . '/meet.php';
+    geb_meet_setup($pdo);
     $vapidPublicKey='';
     try { $vapidPublicKey=geb_push_key($dir)['public']; } catch(Throwable $e) { error_log('ChatGEB Web Push indisponível: '.get_class($e)); }
     if (empty($_SESSION['google_nonce'])) $_SESSION['google_nonce']=bin2hex(random_bytes(24));
@@ -306,6 +308,11 @@ try {
       case 'guest_profile': chat_guest_profile($pdo,$input);
       case 'guest_profile_save': chat_guest_profile_save($pdo,$input);
       case 'chat_send': chat_send($pdo,$key,$input,$dir);
+      case 'meet_status': geb_meet_status($pdo,$input);
+      case 'meet_request': geb_meet_request($pdo,$input,$dir);
+      case 'meet_cancel': geb_meet_cancel($pdo,$input,$dir);
+      case 'admin_meet_status': geb_meet_admin_status($pdo,$input);
+      case 'admin_meet_reply': geb_meet_admin_reply($pdo,$input,$dir);
       case 'push_subscribe': geb_push_register($pdo,$input);
       case 'push_unsubscribe': geb_push_unregister($pdo,$input);
       case 'admin_threads': chat_admin_threads($pdo,$input);

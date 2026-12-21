@@ -315,10 +315,13 @@ function chat_admin_threads(PDO $db,array $input): never {
         (SELECT m.body FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_message,
         (SELECT m.id FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_id,
         (SELECT m.sender FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_sender,
+        (SELECT c.status FROM chat_meet_requests c WHERE c.thread_id=t.id) meet_status,
+        (SELECT c.updated_at FROM chat_meet_requests c WHERE c.thread_id=t.id) meet_at,
         a.full_name,a.email FROM chat_threads t
         LEFT JOIN accounts a ON (t.owner_type="account" AND t.owner_key=a.id)
         WHERE EXISTS(SELECT 1 FROM chat_messages m2 WHERE m2.thread_id=t.id)
            OR t.guest_name<>"" OR t.guest_email<>"" OR t.guest_phone<>""
+           OR EXISTS(SELECT 1 FROM chat_meet_requests cm WHERE cm.thread_id=t.id)
         ORDER BY t.updated_at DESC LIMIT 80')->fetchAll();
     $rows=$selected===''?$rows:array_values(array_filter($rows,static fn($r)=>$r['channel']===$selected));
     response(['ok'=>true,'threads'=>array_map(static function($x) {
@@ -334,6 +337,7 @@ function chat_admin_threads(PDO $db,array $input): never {
         'identityVerified'=>!$guest,
         'channel'=>$x['channel'],'preview'=>chat_preview((string)$x['last_message']),
         'lastId'=>(string)$x['last_id'],'lastSender'=>(string)$x['last_sender'],
+        'meetStatus'=>(string)($x['meet_status']??'none'),'meetAt'=>(int)($x['meet_at']??0),
         'time'=>(int)$x['updated_at']
       ];
     },$rows)]);
