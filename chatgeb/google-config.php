@@ -6,6 +6,6 @@
  * O Client ID é um identificador público. Não inserir client secret.
  */
 return [
-    'client_id' => '',
+    'client_id' => '18232187793-l77154pd2jsmtnqjv7698j55f44ghn0q.apps.googleusercontent.com',
     'admin_emails' => ['grupoeduardabispo@gmail.com'],
 ];
