@@ -43,6 +43,10 @@ jobs:
           cp chatgeb/api.php dist/chatgeb/api.php
           cp chatgeb/chat-functions.php dist/chatgeb/chat-functions.php
           cp chatgeb/google-config.php dist/chatgeb/google-config.php
+          cp chatgeb/push.php dist/chatgeb/push.php
+          cp chatgeb/sw.js dist/chatgeb/sw.js
+          cp chatgeb/manifest.webmanifest dist/chatgeb/manifest.webmanifest
+          cp chatgeb/icon.svg dist/chatgeb/icon.svg
           cp chatgeb/mail-config.php dist/chatgeb/mail-config.php
           test -s dist/index.html
           test -s dist/agenzap/index.html
@@ -51,6 +55,10 @@ jobs:
           test -s dist/chatgeb/api.php
           test -s dist/chatgeb/chat-functions.php
           test -s dist/chatgeb/google-config.php
+          test -s dist/chatgeb/push.php
+          test -s dist/chatgeb/sw.js
+          test -s dist/chatgeb/manifest.webmanifest
+          test -s dist/chatgeb/icon.svg
           test -s dist/chatgeb/mail-config.php
           grep -q "from_email.*=> ''" dist/chatgeb/mail-config.php
           grep -q 'href="./agenzap/"' dist/index.html

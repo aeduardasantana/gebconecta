@@ -285,11 +285,15 @@ try {
     $pdo=db($dir);
     require_once __DIR__ . '/chat-functions.php';
     chat_setup($pdo);
+    require_once __DIR__ . '/push.php';
+    geb_push_setup($pdo);
+    $vapidPublicKey='';
+    try { $vapidPublicKey=geb_push_key($dir)['public']; } catch(Throwable $e) { error_log('ChatGEB Web Push indisponível: '.get_class($e)); }
     if (empty($_SESSION['google_nonce'])) $_SESSION['google_nonce']=bin2hex(random_bytes(24));
     $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';
     if($method==='GET'){
         if(($_GET['action']??'')!=='status')fail('Recurso não encontrado.',404);
-        response(['ok'=>true,'googleClientId'=>chat_google_id(),'googleNonce'=>$_SESSION['google_nonce'], 'csrf'=>csrf_token(),'account'=>session_user($pdo),'isAdmin'=>chat_is_admin(session_user($pdo))]);
+        response(['ok'=>true,'googleClientId'=>chat_google_id(),'googleNonce'=>$_SESSION['google_nonce'], 'vapidPublicKey'=>$vapidPublicKey, 'csrf'=>csrf_token(),'account'=>session_user($pdo),'isAdmin'=>chat_is_admin(session_user($pdo))]);
     }
     if($method!=='POST')fail('Método não permitido.',405);
     $input=body();
@@ -301,10 +305,12 @@ try {
       case 'chat_history': chat_history($pdo);
       case 'guest_profile': chat_guest_profile($pdo);
       case 'guest_profile_save': chat_guest_profile_save($pdo,$input);
-      case 'chat_send': chat_send($pdo,$key,$input);
+      case 'chat_send': chat_send($pdo,$key,$input,$dir);
+      case 'push_subscribe': geb_push_register($pdo,$input);
+      case 'push_unsubscribe': geb_push_unregister($pdo,$input);
       case 'admin_threads': chat_admin_threads($pdo);
       case 'admin_history': chat_admin_history($pdo,$input);
-      case 'admin_reply': chat_admin_reply($pdo,$input);
+      case 'admin_reply': chat_admin_reply($pdo,$input,$dir);
       case 'save_profile': save_profile($pdo,$input);
       case 'logout':
         $_SESSION=[];

@@ -250,7 +250,7 @@ function chat_history(PDO $db): never {
     $thread=chat_thread($db,false);
     response(['ok'=>true,'messages'=>$thread?chat_messages($db,$thread):[],'authenticated'=>!!session_user($db)]);
 }
-function chat_send(PDO $db, string $key, array $input): never {
+function chat_send(PDO $db, string $key, array $input, string $privateDir): never {
     $body=trim((string)($input['message']??''));
     $length=chat_length($body);
     if ($length<1 || $length>1500 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u',$body))
@@ -280,6 +280,7 @@ function chat_send(PDO $db, string $key, array $input): never {
         if ($db->inTransaction()) $db->rollBack();
         throw $e;
     }
+    geb_push_notify($db,$privateDir,'admin');
     response(['ok'=>true,'messages'=>chat_messages($db,$thread)]);
 }
 function chat_require_admin(PDO $db): void {
@@ -290,6 +291,8 @@ function chat_admin_threads(PDO $db): never {
     $rows=$db->query('SELECT t.id,t.owner_type,t.channel,t.updated_at,
         t.guest_name,t.guest_email,t.guest_phone,t.device_type,
         (SELECT m.body FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_message,
+        (SELECT m.id FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_id,
+        (SELECT m.sender FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) last_sender,
         a.full_name,a.email FROM chat_threads t
         LEFT JOIN accounts a ON (t.owner_type="account" AND t.owner_key=a.id)
         WHERE EXISTS(SELECT 1 FROM chat_messages m2 WHERE m2.thread_id=t.id)
@@ -307,6 +310,7 @@ function chat_admin_threads(PDO $db): never {
         'device'=>$x['device_type']==='movel'?'Dispositivo móvel':($x['device_type']==='desktop'?'Computador':'Não identificado'),
         'identityVerified'=>!$guest,
         'channel'=>$x['channel'],'preview'=>chat_preview((string)$x['last_message']),
+        'lastId'=>(string)$x['last_id'],'lastSender'=>(string)$x['last_sender'],
         'time'=>(int)$x['updated_at']
       ];
     },$rows)]);
@@ -319,16 +323,18 @@ function chat_admin_history(PDO $db, array $input): never {
     if (!$q->fetchColumn()) fail('Conversa não encontrada.',404);
     response(['ok'=>true,'messages'=>chat_messages($db,$thread)]);
 }
-function chat_admin_reply(PDO $db, array $input): never {
+function chat_admin_reply(PDO $db, array $input, string $privateDir): never {
     chat_require_admin($db);
     $thread=(string)($input['thread']??'');
     $body=trim((string)($input['message']??''));
     if (!preg_match('/^[a-f0-9]{32}$/D',$thread) || chat_length($body)<1 || chat_length($body)>1500)
         fail('Informe uma resposta com até 1.500 caracteres.');
-    $q=$db->prepare('SELECT id FROM chat_threads WHERE id=?');$q->execute([$thread]);
-    if (!$q->fetchColumn()) fail('Conversa não encontrada.',404);
+    $q=$db->prepare('SELECT id,owner_type,owner_key FROM chat_threads WHERE id=?');$q->execute([$thread]);
+    $owner=$q->fetch();
+    if (!$owner) fail('Conversa não encontrada.',404);
     $db->prepare('INSERT INTO chat_messages(id,thread_id,sender,body,created_at) VALUES(?, ?,"operator",?,?)')
        ->execute([bin2hex(random_bytes(16)),$thread,$body,time()]);
     $db->prepare('UPDATE chat_threads SET updated_at=? WHERE id=?')->execute([time(),$thread]);
+    geb_push_notify($db,$privateDir,'chat',(string)$owner['owner_type'],(string)$owner['owner_key']);
     response(['ok'=>true,'messages'=>chat_messages($db,$thread)]);
 }
