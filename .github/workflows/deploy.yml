@@ -1,4 +1,4 @@
-name: Publicar GEB Conecta na Locaweb
+name: Publicar AgenZap e home na Locaweb
 
 on:
   push:
@@ -7,7 +7,6 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'agenzap/**'
-      - 'chatgeb/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -15,12 +14,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: geb-conecta-locaweb
+  group: agenzap-locaweb
   cancel-in-progress: false
 
 jobs:
   publicar:
-    name: Publicar home e aplicativos
+    name: Publicar AgenZap no endereço existente
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -28,74 +27,28 @@ jobs:
       - name: Obter código
         uses: actions/checkout@v4
 
-      - name: Validar PHP e JavaScript do ChatGEB
+      - name: Preparar apenas a home e o AgenZap
         shell: bash
         run: |
           set -euo pipefail
-          for source in chatgeb/api.php chatgeb/chat-functions.php chatgeb/push.php chatgeb/meet.php chatgeb/google-config.php chatgeb/mail-config.php; do
-            php -l "$source"
-          done
-          node <<'NODE'
-          const fs = require('node:fs');
-          const html = fs.readFileSync('chatgeb/index.html', 'utf8');
-          const adminHtml=fs.readFileSync('chatgeb/equipe/index.html','utf8');
-          const adminBegin=adminHtml.indexOf('<script>');
-          const adminEnd=adminHtml.indexOf('</script>',adminBegin+8);
-          if(adminBegin<0||adminEnd<0)throw new Error('Script da administração ausente');
-          new Function(adminHtml.slice(adminBegin+8,adminEnd));
-          const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/);
-          if (!inlineScript) throw new Error('Script principal do ChatGEB ausente');
-          new Function(inlineScript[1]);
-          console.log('JavaScript do ChatGEB: sintaxe válida');
-          NODE
-
-      - name: Preparar somente arquivos públicos
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dist/agenzap dist/chatgeb/equipe
+          mkdir -p dist/agenzap
           cp index.html dist/index.html
           cp sw.js dist/sw.js
           cp agenzap/index.html dist/agenzap/index.html
           cp agenzap/manifest.webmanifest dist/agenzap/manifest.webmanifest
           cp agenzap/sw.js dist/agenzap/sw.js
           cp -R agenzap/assets dist/agenzap/assets
-          cp chatgeb/index.html dist/chatgeb/index.html
-          cp chatgeb/equipe/index.html dist/chatgeb/equipe/index.html
-          cp chatgeb/api.php dist/chatgeb/api.php
-          cp chatgeb/chat-functions.php dist/chatgeb/chat-functions.php
-          cp chatgeb/meet.php dist/chatgeb/meet.php
-          cp chatgeb/google-config.php dist/chatgeb/google-config.php
-          cp chatgeb/push.php dist/chatgeb/push.php
-          cp chatgeb/sw.js dist/chatgeb/sw.js
-          cp chatgeb/manifest.webmanifest dist/chatgeb/manifest.webmanifest
-          cp chatgeb/icon.svg dist/chatgeb/icon.svg
-          cp chatgeb/icon-digital.svg dist/chatgeb/icon-digital.svg
-          cp chatgeb/icon-geb.svg dist/chatgeb/icon-geb.svg
-          cp chatgeb/mail-config.php dist/chatgeb/mail-config.php
           test -s dist/index.html
           test -s dist/agenzap/index.html
           test -s dist/agenzap/assets/index-Bw6LpoUg.js
-          test -s dist/chatgeb/index.html
-          test -s dist/chatgeb/equipe/index.html
-          test -s dist/chatgeb/icon-digital.svg
-          test -s dist/chatgeb/icon-geb.svg
-          test -s dist/chatgeb/api.php
-          test -s dist/chatgeb/chat-functions.php
-          test -s dist/chatgeb/meet.php
-          test -s dist/chatgeb/google-config.php
-          test -s dist/chatgeb/push.php
-          test -s dist/chatgeb/sw.js
-          test -s dist/chatgeb/manifest.webmanifest
-          test -s dist/chatgeb/icon.svg
-          test -s dist/chatgeb/mail-config.php
-          grep -q "from_email.*=> ''" dist/chatgeb/mail-config.php
+          test ! -e dist/chatgeb
           grep -q 'href="./agenzap/"' dist/index.html
-          grep -q 'href="./chatgeb/"' dist/index.html
-          echo 'Arquivos para publicação:'
+          echo "Somente os arquivos da home e do AgenZap:"
           find dist -type f | sort
 
-      - name: Enviar por FTP ao diretório da implantação anterior
+      # O ChatGEB tem repositório e publicação independentes.
+      # A ação FTP usa mirror sem --delete; arquivos legados não são removidos.
+      - name: Publicar somente a home e o AgenZap no destino anterior
         uses: locaweb/ftp-deploy@1.0.0
         with:
           host: ${{ secrets.HOST }}
