@@ -126,3 +126,13 @@ Os avisos visuais foram reforçados com **efeito de pulsação de alto contraste
 Códigos atualizados para consulta no Drive:
 - [50 — Página administrativa dedicada](https://docs.google.com/document/d/1HuD0ZHmrFuWhA1eVfQ8SRAhVNIREUrCoW1FNrQgP6iU/edit)
 - [51 — Interface de atendimento atual](https://docs.google.com/document/d/14RvJafq_epZ0y9tsQYPChXW2g5vdubGUrR_4S5Mu4sE/edit)
+
+## Ajustes de entrada e ícone compacto (21/12/2026)
+
+- Texto principal aprovado: **“Selecione a área desejada para iniciar seu atendimento.”**
+- Removida a explicação técnica “O mesmo ChatGEB atende diferentes áreas, com conversas separadas para cada uma.”
+- A entrada com Google agora informa apenas: **“Entre com sua conta Google para acessar seu histórico de conversas.”**
+- Na versão mobile, a primeira dobra prioriza o título “Como podemos ajudar?”, o seletor de área com borda ocre e os dois acessos do cliente, reduzindo textos auxiliares, espaços e alturas de cartões sem reduzir a área de toque.
+- Novo ícone PWA: `chatgeb/icon-geb.svg`, com **GEB em letras de alto contraste dentro de um balão de conversa**. Substitui o ícone com digital no favicon, no manifesto de instalação, nas notificações e na tela de administração. O antigo SVG com digital permanece no repositório apenas como histórico e para instalações legadas.
+- Código atualizado disponível no [Google Docs — 52](https://docs.google.com/document/d/11jJ7uYe784UcKVckojzHNLiFGLKBV5VDVaoZJeqQgks/edit). Nenhuma cópia manual no Apps Script é necessária.
+- GitHub commit de implementação: `9b5bc16ebdbe51cd5134591e25e6966d2618009e`. A publicação depende da conclusão do workflow FTP. Usuários com aplicativo já instalado podem precisar atualizar o ícone mediante reinstalação, sem apagar os dados do site.
